@@ -60,12 +60,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   const projectSlugs = [
-    'horizon-estate',
-    'lumina-hq',
-    'azure-resort',
-    'penthouse-42',
-    'silicon-valley',
-    'glass-house',
     'apartment-mumbai',
     'villa-delhi',
     'farmhouse-delhi',
