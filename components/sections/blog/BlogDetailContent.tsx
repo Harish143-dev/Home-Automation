@@ -1,5 +1,6 @@
 import { BlogItem } from "@/lib/blogUtils";
-import { ChevronRight, Mail, Link as LinkIcon, Share2 } from "lucide-react";
+import { ShareButtons } from "@/components/ui/share-buttons";
+import { ChevronRight } from "lucide-react";
 
 interface BlogDetailContentProps {
   post: BlogItem;
@@ -85,16 +86,7 @@ export default function BlogDetailContent({ post }: BlogDetailContentProps) {
           {/* Bottom Social Share */}
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <h5 className="text-foreground !mb-0">Share this article</h5>
-            <div className="flex items-center gap-3">
-              {[LinkIcon, Mail, Share2].map((Icon, idx) => (
-                <button
-                  key={idx}
-                  className="w-10 h-10 rounded-full border border-border bg-background shadow-sm flex items-center justify-center text-muted-foreground hover:text-accent hover:border-accent hover:bg-accent/5 transition-colors"
-                >
-                  <Icon className="w-4 h-4" />
-                </button>
-              ))}
-            </div>
+            <ShareButtons />
           </div>
 
           {/* Author Bio Section */}

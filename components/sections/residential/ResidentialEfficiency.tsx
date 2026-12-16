@@ -94,7 +94,7 @@ const CATEGORIES = [
   {
     id: "safety-security",
     title: "Safety & Security",
-    image: "/images/projects/residential/sournika-villa/1.jpg",
+    image: "/images/projects/residential/villa-delhi-ncr/1.jpg",
     services: [
       {
         id: "integrated-security",

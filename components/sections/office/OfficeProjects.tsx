@@ -4,6 +4,7 @@ import React, { useRef, useState } from "react";
 import { gsap, useGSAP } from "@/lib/gsapSetup";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { scheduleScrollRefresh } from '@/lib/scrollRefresh';
+import { getProjectBySlug } from '@/lib/projectsData';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import NextImage from 'next/image';
 
@@ -12,57 +13,69 @@ const PROJECTS = [
     id: 1,
     title: "EY",
     asset: "Gurgaon",
-    image: "/images/projects/commercial/ey-gurgaon/1.jpg",
+    slug: "ernst-young-ey-corporate-campus-gurgaon",
   },
   {
     id: 2,
     title: "Barclays Bank",
     asset: "Chennai",
-    image: "/images/projects/commercial/barclays-bank-chennai/1.jpg",
+    slug: "barclays-bank-global-centre-chennai",
   },
   {
     id: 3,
     title: "Rio Tinto",
     asset: "Gurgaon",
-    image: "/images/projects/commercial/ey-gurgaon/2.jpg",
+    slug: "rio-tinto-corporate-office-gurgaon",
   },
   {
     id: 4,
     title: "Lupin Corporate Office",
     asset: "Mumbai",
-    image: "/images/projects/commercial/meta-office-gurgaon/2.jpg",
+    slug: "lupin-corporate-office-mumbai",
   },
   {
     id: 5,
     title: "HSBC Office",
     asset: "Gurugram and Mumbai",
-    image: "/images/projects/commercial/nvidia/1.jpg",
+    slug: "hsbc-corporate-office-gurugram-mumbai",
   },
   {
     id: 6,
     title: "J. M. Baxi & Co.",
     asset: "Noida",
-    image: "/images/projects/commercial/iocl/1.jpg",
+    slug: "j-m-baxi-co-headquarters-noida",
   },
   {
     id: 7,
     title: "ANZ",
     asset: "Bangalore",
-    image: "/images/projects/commercial/barclays-bank-chennai/2.jpg",
+    slug: "anz-operations-hub-bangalore",
   },
   {
     id: 8,
     title: "Prime Minister's Office",
     asset: "New Delhi",
-    image: "/images/projects/hospitality/pm-museum-delhi/1.jpg",
+    slug: "prime-ministers-office-new-delhi",
   },
   {
     id: 9,
     title: "Serum Institute Corp. Office",
     asset: "Pune",
-    image: "/images/projects/commercial/meta-office-gurgaon/1.jpg",
-  }
-];
+    slug: "serum-institute-corporate-office-pune",
+  },
+  {
+    id: 10,
+    title: "Meta Corporate Office",
+    asset: "Gurugram",
+    slug: "meta-corporate-office-gurgaon",
+  },
+  {
+    id: 11,
+    title: "DXC Technology",
+    asset: "Noida",
+    slug: "dxc-technology-noida",
+  },
+].map((project) => ({ ...project, image: getProjectBySlug(project.slug)?.image }));
 
 export function OfficeProjects() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -155,19 +168,21 @@ export function OfficeProjects() {
           className="flex w-full overflow-x-auto snap-x snap-mandatory gap-6 md:gap-8 pb-10 hide-scrollbar"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
-          {PROJECTS.map((project, idx) => (
+          {PROJECTS.map((project) => (
             <div
-              key={idx}
+              key={project.id}
               className="project-card snap-start shrink-0 w-[85vw] sm:w-[50vw] md:w-[40vw] lg:w-[28vw] flex flex-col group"
             >
-              <div className="relative w-full aspect-[4/3] overflow-hidden bg-black/5 mb-6 rounded-[2rem]">
-                <NextImage
-                  src={project.image}
-                  alt={project.title}
-                  fill
-                  className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:scale-105"
-                  draggable={false}
-                />
+              <div className="relative w-full aspect-[4/3] overflow-hidden bg-black/5 mb-6 rounded-[2rem]" aria-hidden={!project.image || undefined}>
+                {project.image && (
+                  <NextImage
+                    src={project.image}
+                    alt={project.title}
+                    fill
+                    className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:scale-105"
+                    draggable={false}
+                  />
+                )}
               </div>
               <div className="flex flex-col gap-2 text-left px-2">
                 <h3 className="text-foreground group-hover:text-accent transition-colors duration-300">

@@ -5,7 +5,9 @@ import { gsap, useGSAP } from "../../../lib/gsapSetup";
 import { useReducedMotion } from "../../../hooks/useReducedMotion";
 import { ArrowRight } from "lucide-react";
 
-import { getApiBaseUrl } from "@/lib/api";
+import { trackConversion } from "@/lib/conversions";
+import { apiFetch } from "@/lib/api";
+import { GENERAL_INQUIRIES_EMAIL } from "@/lib/contactDetails";
 
 export function InquiryForm() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -17,9 +19,11 @@ export function InquiryForm() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    setIsSuccess(false);
     setIsSubmitting(true);
     setErrorMessage(null);
-    const formData = new FormData(e.currentTarget);
+    const formData = new FormData(form);
     const data = {
       name: formData.get('name') as string,
       email: formData.get('email') as string,
@@ -29,24 +33,14 @@ export function InquiryForm() {
     };
     
     try {
-      const res = await fetch(`${getApiBaseUrl()}/leads`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
-      const result = await res.json().catch(() => null);
-
-      if (res.ok) {
+      const result = await apiFetch('/leads', { method: 'POST', body: JSON.stringify(data) });
+      if (result.ok) {
+        trackConversion('contact');
         setIsSuccess(true);
-        setErrorMessage(null);
-        e.currentTarget.reset();
-        setTimeout(() => setIsSuccess(false), 5000);
+        form.reset();
       } else {
-        setErrorMessage(result?.error || 'Unable to submit your inquiry. Please verify the information and try again.');
+        setErrorMessage(result.error || `Unable to submit your inquiry. Please email ${GENERAL_INQUIRIES_EMAIL}.`);
       }
-    } catch (err) {
-      console.error(err);
-      setErrorMessage('Network connection error. Please try again or reach out to us at contact@atsmartliving.com');
     } finally {
       setIsSubmitting(false);
     }
@@ -108,12 +102,12 @@ export function InquiryForm() {
           onSubmit={handleSubmit}
         >
           {errorMessage && (
-            <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm font-medium">
+            <div role="alert" className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm font-medium">
               {errorMessage}
             </div>
           )}
           {isSuccess && (
-            <div className="p-4 rounded-xl bg-accent/10 border border-accent/20 text-accent text-sm font-medium">
+            <div role="status" className="p-4 rounded-xl bg-accent/10 border border-accent/20 text-accent text-sm font-medium">
               Thank you! Your inquiry has been received. Our team will contact you shortly.
             </div>
           )}

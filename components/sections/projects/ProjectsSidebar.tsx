@@ -1,39 +1,37 @@
 "use client";
 
-import { Share2, Link as LinkIcon, Mail } from "lucide-react";
+import { ShareButtons } from "@/components/ui/share-buttons";
+import { getProjectBySlug } from "@/lib/projectsData";
+import { cn } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
 
 const FEATURED_PROJECTS = [
   {
     id: "feat-1",
-    title: "Anubhav Jain Farmhouse",
+    title: "Farmhouse, Delhi",
     category: "Residential",
-    image: "/images/projects/residential/anubhav-jain-farmhouse/1.jpg",
-    href: "/projects/anubhav-jain-farmhouse-new-delhi"
+    slug: "farmhouse-delhi-2",
   },
   {
     id: "feat-2",
     title: "Meta Corporate Office",
     category: "Commercial",
-    image: "/images/projects/commercial/meta-office-gurgaon/1.jpg",
-    href: "/projects/meta-corporate-office-gurgaon"
+    slug: "meta-corporate-office-gurgaon",
   },
   {
     id: "feat-3",
     title: "Six Senses Fort Barwara",
     category: "Hospitality",
-    image: "/images/projects/hospitality/six-senses-barwara/1.jpg",
-    href: "/projects/six-senses-fort-barwara-rajasthan"
+    slug: "six-senses-fort-barwara-rajasthan",
   },
   {
     id: "feat-4",
     title: "Nox Lounge & Dining",
     category: "Restaurant",
-    image: "/images/projects/restaurant/nox-mumbai/1.jpg",
-    href: "/projects/nox-lounge-dining-mumbai"
+    slug: "nox-lounge-dining-mumbai",
   }
-];
+].map((project) => ({ ...project, image: getProjectBySlug(project.slug)?.image }));
 
 const ONGOING_HOSPITALITY_PROJECTS = [
   {
@@ -42,8 +40,7 @@ const ONGOING_HOSPITALITY_PROJECTS = [
     location: "New Chandigarh",
     category: "Hospitality",
     status: "Ongoing",
-    image: "/images/projects/hospitality/oberoi-sukhvilas-chandigarh/1.webp",
-    href: "/projects/the-oberoi-sukhvilas-spa-resort-new-chandigarh"
+    slug: "the-oberoi-sukhvilas-spa-resort-new-chandigarh",
   },
   {
     id: "ong-2",
@@ -51,8 +48,7 @@ const ONGOING_HOSPITALITY_PROJECTS = [
     location: "Udaipur",
     category: "Hospitality",
     status: "Ongoing",
-    image: "/images/projects/hospitality/The Leela Udaipur/1.jpg",
-    href: "/projects/the-leela-palace-udaipur"
+    slug: "the-leela-palace-udaipur",
   },
   {
     id: "ong-3",
@@ -60,8 +56,7 @@ const ONGOING_HOSPITALITY_PROJECTS = [
     location: "Gurugram",
     category: "Hospitality",
     status: "Ongoing",
-    image: "/images/projects/hospitality/itc-grand-bharat/1.jpg",
-    href: "/projects/itc-grand-bharat-luxury-retreat-gurugram"
+    slug: "itc-grand-bharat-luxury-retreat-gurugram",
   },
   {
     id: "ong-4",
@@ -69,10 +64,9 @@ const ONGOING_HOSPITALITY_PROJECTS = [
     location: "Bhopal",
     category: "Hospitality",
     status: "Ongoing",
-    image: "/images/projects/hospitality/taj-lakefront-bhopal/1.jpg",
-    href: "/projects/taj-lakefront-bhopal"
+    slug: "taj-lakefront-bhopal",
   }
-];
+].map((project) => ({ ...project, image: getProjectBySlug(project.slug)?.image }));
 
 export function ProjectsSidebar() {
   return (
@@ -83,21 +77,7 @@ export function ProjectsSidebar() {
         <h4 className=" text-foreground mb-4 flex items-center gap-2">
           Share
         </h4>
-        <div className="flex items-center gap-3">
-          {[
-            { icon: LinkIcon, href: "#" },
-            { icon: Mail, href: "#" },
-            { icon: Share2, href: "#" },
-          ].map((social, idx) => (
-            <Link
-              key={idx}
-              href={social.href}
-              className="w-10 h-10 rounded-full border border-border bg-background shadow-sm flex items-center justify-center text-muted-foreground hover:text-accent hover:border-accent hover:bg-accent/5 transition-all duration-300"
-            >
-              <social.icon className="w-4 h-4" />
-            </Link>
-          ))}
-        </div>
+        <ShareButtons />
       </div>
 
       {/* Featured Projects */}
@@ -109,22 +89,26 @@ export function ProjectsSidebar() {
         <div className="flex flex-col gap-6">
           {FEATURED_PROJECTS.map((project) => (
             <Link
-              href={project.href}
+              href={`/projects/${project.slug}`}
               key={project.id}
-              className="group relative w-full aspect-[16/9] rounded-xl overflow-hidden block"
+              className="group relative w-full aspect-[16/9] rounded-xl overflow-hidden block bg-muted"
             >
-              <Image
-                src={project.image}
-                alt={project.title}
-                fill
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+              {project.image && (
+                <>
+                  <Image
+                    src={project.image}
+                    alt={project.title}
+                    fill
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                </>
+              )}
               <div className="absolute bottom-0 left-0 w-full p-4">
-                <span className="tracking-[0.1em] text-xs text-white/70 mb-1 block">
+                <span className={cn("tracking-[0.1em] text-xs mb-1 block", project.image ? "text-white/70" : "text-muted-foreground")}>
                   {project.category}
                 </span>
-                <h4 className=" text-white group-hover:text-accent transition-colors">
+                <h4 className={cn("group-hover:text-accent transition-colors", project.image ? "text-white" : "text-foreground")}>
                   {project.title}
                 </h4>
               </div>
@@ -142,17 +126,19 @@ export function ProjectsSidebar() {
         <div className="flex flex-col gap-5">
           {ONGOING_HOSPITALITY_PROJECTS.map((project) => (
             <Link
-              href={project.href}
+              href={`/projects/${project.slug}`}
               key={project.id}
               className="group flex items-center gap-4 hover:bg-muted/30 p-2 -ml-2 rounded-lg transition-colors"
             >
-              <div className="relative w-20 h-20 rounded-md overflow-hidden flex-shrink-0 bg-secondary">
-                <Image
-                  src={project.image}
-                  alt={project.title}
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-110"
-                />
+              <div className="relative w-20 h-20 rounded-md overflow-hidden flex-shrink-0 bg-muted" aria-hidden={!project.image || undefined}>
+                {project.image && (
+                  <Image
+                    src={project.image}
+                    alt={project.title}
+                    fill
+                    className="object-cover transition-transform duration-500 group-hover:scale-110"
+                  />
+                )}
               </div>
               <div className="flex flex-col">
                 <span className="text-[11px] font-medium text-accent tracking-wider block mb-0.5">

@@ -1,8 +1,12 @@
 import { MetadataRoute } from 'next';
+import { getPublishedPosts } from '@/lib/publishedBlogs';
+import { PROJECTS_DATA } from '@/lib/projectsData';
+import { siteOrigin } from '@/lib/site';
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://atsmartliving.com';
-  const currentDate = new Date().toISOString();
+export const dynamic = 'force-dynamic';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const posts = await getPublishedPosts();
 
   const coreRoutes = [
     '',
@@ -65,26 +69,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     'farmhouse-delhi',
   ];
 
-  const blogSlugs = [
-    'building-a-market-before-the-market-existed',
-    'starting-anusha-technovision-building-from-trust',
-    'preparation-meets-opportunity',
-    'the-invisible-interface',
-  ];
-
   const allStaticRoutes = [
     ...coreRoutes.map(path => ({ path, priority: path === '' ? 1.0 : 0.8, changeFrequency: 'weekly' as const })),
     ...residentialRoutes.map(path => ({ path, priority: 0.9, changeFrequency: 'monthly' as const })),
     ...hospitalityRoutes.map(path => ({ path, priority: 0.85, changeFrequency: 'monthly' as const })),
     ...commercialRoutes.map(path => ({ path, priority: 0.85, changeFrequency: 'monthly' as const })),
     ...disciplineRoutes.map(path => ({ path, priority: 0.8, changeFrequency: 'monthly' as const })),
-    ...projectSlugs.map(slug => ({ path: `/projects/${slug}`, priority: 0.75, changeFrequency: 'monthly' as const })),
-    ...blogSlugs.map(slug => ({ path: `/blog/${slug}`, priority: 0.7, changeFrequency: 'monthly' as const })),
+    ...[...new Set([...projectSlugs, ...PROJECTS_DATA.map(({ slug }) => slug)])].map(slug => ({ path: `/projects/${slug}`, priority: 0.75, changeFrequency: 'monthly' as const })),
+    ...posts.map(({ slug }) => ({ path: `/blog/${slug}`, priority: 0.7, changeFrequency: 'monthly' as const })),
   ];
 
   return allStaticRoutes.map(({ path, priority, changeFrequency }) => ({
-    url: `${baseUrl}${path}`,
-    lastModified: currentDate,
+    url: `${siteOrigin}${path}/`,
     changeFrequency,
     priority,
   }));

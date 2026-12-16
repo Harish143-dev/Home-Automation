@@ -4,28 +4,16 @@ import { useRef } from "react";
 import NextImage from "next/image";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { SplitText } from "gsap/SplitText";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 export function ProjectsHero() {
  const sectionRef = useRef<HTMLElement>(null);
- const textRef = useRef<HTMLDivElement>(null);
+ const textRef = useRef<HTMLHeadingElement>(null);
+ const reduceMotion = useReducedMotion();
 
  useGSAP(() => {
- if (!textRef.current) return;
-
- // Split text for line-by-line reveal
- const split = new SplitText(textRef.current.querySelectorAll(".hero-line"), {
- type: "lines",
- linesClass: "overflow-hidden"
- });
-
- const lines = split.lines.map((line) => {
- const inner = document.createElement('div');
- inner.innerHTML = line.innerHTML;
- line.innerHTML = '';
- line.appendChild(inner);
- return inner;
- });
+ if (!textRef.current || reduceMotion) return;
+ const lines = textRef.current.querySelectorAll(".hero-line");
 
  // Reveal typography
  gsap.fromTo(lines,
@@ -52,8 +40,7 @@ export function ProjectsHero() {
  }
  });
 
- return () => split.revert();
- }, { scope: sectionRef });
+ }, { scope: sectionRef, dependencies: [reduceMotion], revertOnUpdate: true });
 
  return (
  <section
@@ -64,8 +51,8 @@ export function ProjectsHero() {
  {/* Background Image */}
  <div className="absolute inset-0 z-0 projects-hero-bg will-change-transform">
  <NextImage
- src="/images/projects/restaurant/oko/1.jpg"
- alt="Proud Projects"
+ src="/images/projects/commercial/meta-office-gurgaon/1.jpg"
+ alt=""
  fill
  priority
  sizes="100vw"
@@ -86,18 +73,10 @@ export function ProjectsHero() {
  <div className="h-[1px] w-8 sm:w-12 bg-accent/60" />
  </div>
 
- <div ref={textRef} className="flex flex-col">
- <div className="hero-line">
- <h1 className="hero-element text-white text-balance mb-6 max-w-4xl">
- Proud Projects
+ <h1 ref={textRef} className="text-white text-balance mb-6 max-w-4xl">
+   <span className="hero-line block">Proud Projects</span>
+   <span className="hero-line block">by ATPL</span>
  </h1>
- </div>
- <div className="hero-line">
- <h1 className="hero-element text-white mb-6 max-w-4xl">
- by ATPL
- </h1>
- </div>
- </div>
  </div>
  </section>
  );

@@ -1,28 +1,14 @@
-"use client";
-
-import React, { useEffect } from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import NextImage from 'next/image';
 import { Button } from '../../components/ui/button';
 
-export default function ThankYouPage() {
-  
-  useEffect(() => {
-    // ---------------------------------------------------------
-    // ANALYTICS TRACKING PLACEHOLDER
-    // ---------------------------------------------------------
-    // The user wants to actively track this page for traffic.
-    // If you add Google Analytics (GA4) or Meta Pixel later, 
-    // you can trigger your conversion event here. 
-    // Example:
-    // if (typeof window !== 'undefined' && (window as any).gtag) {
-    //   (window as any).gtag('event', 'conversion', {
-    //     'send_to': 'AW-CONVERSION_ID/CONVERSION_LABEL'
-    //   });
-    // }
-    console.log('[Analytics] Thank You page loaded - Conversion Tracked');
-  }, []);
+export const metadata: Metadata = {
+  title: 'Brochure Download Confirmation',
+  robots: { index: false, follow: true },
+};
 
+export default function ThankYouPage() {
   return (
     <main className="relative min-h-screen bg-background flex flex-col items-center justify-center px-6">
       <div className="absolute top-8 left-8 sm:top-12 sm:left-12">
@@ -51,6 +37,9 @@ export default function ThankYouPage() {
         <p className="text-muted text-base sm:text-lg md:text-xl font-light leading-relaxed max-w-lg mx-auto">
           Your brochure is downloading. We appreciate your interest in AT Smart Living. One of our specialists will be in touch shortly.
         </p>
+        <a className="font-medium text-accent underline" href="/AT_Smart_Living_Residential_Brochure.pdf" download>
+          Download the brochure again
+        </a>
 
         <Link href="/" className="mt-8">
           <Button

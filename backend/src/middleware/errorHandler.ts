@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { env } from '../config/env';
+import { MulterError } from 'multer';
 
 export class AppError extends Error {
   public statusCode: number;
@@ -20,6 +21,14 @@ export const errorHandler = (
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   next: NextFunction
 ) => {
+  if (res.headersSent) return next(err);
+  if (err instanceof MulterError) {
+    const tooLarge = err.code === 'LIMIT_FILE_SIZE';
+    return res.status(tooLarge ? 413 : 400).json({
+      success: false,
+      error: tooLarge ? 'The uploaded file is too large.' : 'The uploaded form is invalid.',
+    });
+  }
   console.error(`[Error] ${req.method} ${req.originalUrl}:`, err);
 
   // Custom AppError

@@ -18,15 +18,9 @@ const SCROLL_DESCRIPTIONS = [
   "Lights. Shades. AV. Security. Wifi.",
   "25 years of Expertise.",
 ];
-const START_FRAME = 1;
-const END_FRAME = 180;
-const FRAME_COUNT = END_FRAME - START_FRAME + 1;
-const FRAME_PATHS = Array.from({ length: FRAME_COUNT }, (_, index) => {
-  return `/heroFrames/${String(index + START_FRAME).padStart(4, "0")}.jpg`;
-});
-
-/** Interval for Phase 2 prioritized keyframe loading */
-const KEYFRAME_STEP = 12;
+const FRAME_PATHS = [...Array.from({ length: 45 }, (_, index) => index * 4 + 1), 180]
+  .map((number) => `/heroFrames/${String(number).padStart(4, "0")}.webp`);
+const FRAME_COUNT = FRAME_PATHS.length;
 
 /**
  * Draws an image onto the canvas using "object-fit: cover" math.
@@ -162,7 +156,9 @@ export function HeroSection() {
         }
       };
 
+      let requestedFrame = 0;
       const renderFrame = (frameIndex: number) => {
+        requestedFrame = frameIndex;
         const nextFrame = Math.max(0, Math.min(frameIndex, FRAME_COUNT - 1));
         if (currentFrame === nextFrame) return;
 
@@ -466,82 +462,43 @@ export function HeroSection() {
         scheduleScrollRefresh();
       };
 
-      // ── Frame Loading Strategy ──
-      // Phase 1: Load first frame immediately (critical for initial paint)
-      // Phase 2: Load keyframes at strategic intervals (every 12th frame)
-      //          so the user has reasonable frame coverage even during fast scrolls
-      // Phase 3: Fill remaining gaps sequentially for full-quality playback
-      const loadImages = async () => {
-        // Phase 1: Critical first frame
-        const firstImg = await loadFrameImage(FRAME_PATHS[0]);
+      async function storeFrame(index: number) {
+        const image = await loadFrameImage(FRAME_PATHS[index]);
+        if (!active || !image) return;
+        images[index] = image;
+        loadedFrames.add(index);
+        renderFrame(requestedFrame);
+      }
 
+      async function loadFirstFrame() {
+        await storeFrame(0);
         if (!active) return;
-
-        if (firstImg) {
-          images[0] = firstImg;
-          loadedFrames.add(0);
-        }
-
         resizeCanvas();
-        renderFrame(0);
-        if (!firstImg) {
+        renderFrame(requestedFrame);
+        if (!loadedFrames.has(0)) {
           firstFrameResolved = true;
           setIsFirstFrameReady(true);
         }
         scheduleScrollRefresh();
+      }
 
-        // Phase 2: Load keyframes at strategic positions for fast-scrub coverage
-        const keyframeIndices: number[] = [];
-        for (let i = KEYFRAME_STEP; i < FRAME_COUNT; i += KEYFRAME_STEP) {
-          keyframeIndices.push(i);
+      async function loadScrollFrames() {
+        // Load key positions first so a fast scroll can span the whole sequence.
+        const keyframes = [...Array.from({ length: 11 }, (_, index) => (index + 1) * 4), FRAME_COUNT - 1];
+        await Promise.all(keyframes.map(storeFrame));
+        for (let index = 1; active && index < FRAME_COUNT - 1; index += 1) {
+          if (index % 4 !== 0) await storeFrame(index);
         }
-        // Always include the last frame for complete scrub range
-        if (!keyframeIndices.includes(FRAME_COUNT - 1)) {
-          keyframeIndices.push(FRAME_COUNT - 1);
-        }
-
-        for (const idx of keyframeIndices) {
-          if (!active) return;
-          const img = await loadFrameImage(FRAME_PATHS[idx]);
-          if (!active) return;
-          if (img) {
-            images[idx] = img;
-            loadedFrames.add(idx);
-          }
-        }
-
-        // Phase 3: Fill remaining frames sequentially (non-blocking with 10ms gaps)
-        let fillIdx = 1;
-        const fillNext = () => {
-          if (!active) return;
-          // Skip already-loaded keyframes
-          while (fillIdx < FRAME_COUNT && loadedFrames.has(fillIdx)) {
-            fillIdx++;
-          }
-          if (fillIdx >= FRAME_COUNT) return;
-
-          const frameIndex = fillIdx;
-          const img = new Image();
-          img.onload = async () => {
-            // Decode image off main thread before storing, preventing drawImage stutters
-            try { await img.decode(); } catch (e) { }
-            images[frameIndex] = img;
-            loadedFrames.add(frameIndex);
-            fillIdx++;
-            setTimeout(fillNext, 5); // Faster queue processing
-          };
-          img.onerror = () => {
-            fillIdx++;
-            setTimeout(fillNext, 5);
-          };
-          img.src = FRAME_PATHS[frameIndex];
-        };
-        fillNext();
-      };
+      }
 
       resizeCanvas();
       initAnimations();
-      loadImages();
+      void loadFirstFrame();
+      window.addEventListener("scroll", loadScrollFrames, { once: true, passive: true });
+      if (window.scrollY > 0) {
+        window.removeEventListener("scroll", loadScrollFrames);
+        void loadScrollFrames();
+      }
 
       const handleResize = () => {
         if (resizeTimeout) window.clearTimeout(resizeTimeout);
@@ -551,6 +508,7 @@ export function HeroSection() {
 
       return () => {
         active = false;
+        window.removeEventListener("scroll", loadScrollFrames);
         window.removeEventListener("resize", handleResize);
         if (onIntroComplete) window.removeEventListener('introComplete', onIntroComplete);
         if (entranceFallback) clearTimeout(entranceFallback);
@@ -578,7 +536,7 @@ export function HeroSection() {
         className="py-12 md:py-16 relative flex h-[100lvh] min-h-[100lvh] w-full flex-col items-center justify-end overflow-hidden bg-background px-4 sm:px-5 md:items-start md:px-16 lg:px-24"
       >
         <NextImage
-          src="/heroFrames/0001.jpg"
+          src="/heroFrames/0001.webp"
           alt=""
           fill
           priority
@@ -634,7 +592,7 @@ export function HeroSection() {
       >
         {/* Static first frame — visible while canvas loads, fades out once canvas is ready */}
         <NextImage
-          src="/heroFrames/0001.jpg"
+          src="/heroFrames/0001.webp"
           alt=""
           fill
           priority

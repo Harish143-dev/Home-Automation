@@ -9,7 +9,7 @@ const FEATURES = [
   {
     id: 0,
     text: "One-touch control for music, TV, and home theatre",
-    image: "/images/projects/residential/anubhav-jain-farmhouse/1.jpg",
+    image: "/images/projects/residential/farmhouse-delhi-2/1.jpg",
   },
   {
     id: 1,

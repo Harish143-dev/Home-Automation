@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { gsap, useGSAP } from '../../lib/gsapSetup';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { MAIN_NAVIGATION, NavLink } from '../../lib/navigationData';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { usePathname } from 'next/navigation';
 
 interface FullscreenMenuProps {
@@ -13,28 +14,21 @@ interface FullscreenMenuProps {
   onClose: () => void;
 }
 
+const subscribeToMount = () => () => {};
+
 export default function FullscreenMenu({ isOpen, onClose }: FullscreenMenuProps) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(subscribeToMount, () => true, () => false);
   const containerRef = useRef<HTMLDivElement>(null);
   const bgOverlayRef = useRef<HTMLDivElement>(null);
   const mainTimeline = useRef<gsap.core.Timeline | null>(null);
   const pathname = usePathname();
+  const reduceMotion = useReducedMotion();
 
   // Desktop State
-  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
+  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(() => MAIN_NAVIGATION.find((item) => item.items)?.id ?? null);
 
   // Mobile Accordion State
   const [openAccordions, setOpenAccordions] = useState<string[]>([]);
-
-  useEffect(() => {
-    setMounted(true);
-    // Set initial active category for desktop (defaults to first item with children)
-    const firstCat = MAIN_NAVIGATION.find(item => item.items);
-    if (firstCat) {
-      setActiveCategoryId(firstCat.id);
-    }
-    return () => setMounted(false);
-  }, []);
 
   useGSAP(() => {
     if (!bgOverlayRef.current || !mounted) return;
@@ -77,16 +71,34 @@ export default function FullscreenMenu({ isOpen, onClose }: FullscreenMenuProps)
   }, { scope: containerRef, dependencies: [mounted] });
 
   useEffect(() => {
-    if (isOpen) {
-      mainTimeline.current?.play();
-      document.body.style.overflow = 'hidden';
-    } else {
-      mainTimeline.current?.reverse();
-      document.body.style.overflow = '';
-      // Reset mobile accordions when closed
-      setTimeout(() => setOpenAccordions([]), 1000);
+    const timeline = mainTimeline.current;
+    if (reduceMotion) timeline?.progress(isOpen ? 1 : 0).pause();
+    else if (isOpen) timeline?.play();
+    else timeline?.reverse();
+
+    if (!isOpen) {
+      const reset = window.setTimeout(() => setOpenAccordions([]), 1000);
+      return () => window.clearTimeout(reset);
     }
-  }, [isOpen]);
+
+    containerRef.current?.focus({ preventScroll: true });
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      }
+      if (event.key !== 'Tab' || !containerRef.current) return;
+      const focusable = [...containerRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')]
+        .filter((element) => element.getClientRects().length && !element.closest('[inert]'));
+      const index = focusable.indexOf(document.activeElement as HTMLElement);
+      if (index === -1 || (event.shiftKey ? index === 0 : index === focusable.length - 1)) {
+        event.preventDefault();
+        (event.shiftKey ? focusable.at(-1) : focusable[0])?.focus();
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, mounted, onClose, reduceMotion]);
 
   const handleLinkClick = (e: React.MouseEvent, href?: string) => {
     if (!href) return;
@@ -124,8 +136,17 @@ export default function FullscreenMenu({ isOpen, onClose }: FullscreenMenuProps)
   const content = (
     <div
       ref={containerRef}
+      id="fullscreen-menu"
+      role="dialog"
+      aria-modal={isOpen || undefined}
+      aria-label="Site navigation"
+      inert={!isOpen}
+      tabIndex={-1}
       className={`fixed inset-0 z-[999999] ${isOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
     >
+      <button type="button" onClick={onClose} className="sr-only focus:not-sr-only focus:absolute focus:left-6 focus:top-6 focus:z-30 focus:rounded focus:bg-background focus:p-3">
+        Close navigation
+      </button>
       <div
         ref={bgOverlayRef}
         className="absolute inset-0 bg-[#fcfcfc] will-change-transform"
@@ -257,6 +278,7 @@ export default function FullscreenMenu({ isOpen, onClose }: FullscreenMenuProps)
                   ) : (
                     <button
                       onClick={() => toggleAccordion(item.id)}
+                      aria-expanded={openAccordions.includes(item.id)}
                       className="flex items-center justify-between w-full text-left"
                     >
                       <span className="text-3xl sm:text-4xl font-light text-black">
@@ -272,6 +294,7 @@ export default function FullscreenMenu({ isOpen, onClose }: FullscreenMenuProps)
                 {/* Level 2 Sub-items */}
                 {item.items && (
                   <div
+                    inert={!openAccordions.includes(item.id)}
                     className={`grid transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] ${openAccordions.includes(item.id) ? 'grid-rows-[1fr] opacity-100 mt-6' : 'grid-rows-[0fr] opacity-0 mt-0'}`}
                   >
                     <div className="overflow-hidden flex flex-col gap-6 pl-4">
@@ -282,6 +305,7 @@ export default function FullscreenMenu({ isOpen, onClose }: FullscreenMenuProps)
                           <div key={subCategory.id} className="flex flex-col">
                             <button
                               onClick={() => toggleAccordion(subCategory.id)}
+                              aria-expanded={openAccordions.includes(subCategory.id)}
                               className="flex items-center justify-between w-full text-left mb-2"
                             >
                               <span className="text-xl font-medium tracking-wide text-black/80">
@@ -297,7 +321,8 @@ export default function FullscreenMenu({ isOpen, onClose }: FullscreenMenuProps)
                             {/* Level 3 Links */}
                             {subCategory.items && (
                               <div
-                                className={`grid transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] ${openAccordions.includes(subCategory.id) ? 'grid-rows-[1fr] opacity-100 mt-3' : 'grid-rows-[0fr] opacity-0 mt-0'}`}
+                                inert={!openAccordions.includes(subCategory.id)}
+                            className={`grid transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] ${openAccordions.includes(subCategory.id) ? 'grid-rows-[1fr] opacity-100 mt-3' : 'grid-rows-[0fr] opacity-0 mt-0'}`}
                               >
                                 <ul className="overflow-hidden flex flex-col gap-4 pl-4 border-l border-black/10">
                                   {subCategory.href && (

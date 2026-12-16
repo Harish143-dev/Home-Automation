@@ -16,7 +16,7 @@ const ENVIRONMENTS = [
   {
     title: "Hospitality Shades Automation",
     description: "Hotels, Resorts & Restaurants – Automated window treatments for guest comfort, ambience, privacy, and energy management.",
-    image: "/images/projects/residential/aranyak-farmhouse/1.jpg"
+    image: "/images/projects/residential/farmhouse-delhi-ncr/1.jpg"
   },
   {
     title: "Commercial Shades Automation",

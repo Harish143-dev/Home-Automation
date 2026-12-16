@@ -157,6 +157,9 @@ export function AwardsSection({ className }: { className?: string }) {
         <div className="awards-list -mx-5 sm:-mx-8 md:-mx-16 lg:-mx-24 px-5 sm:px-8 md:px-16 lg:px-24">
           <div
             ref={carouselRef}
+            role="region"
+            aria-label="Awards carousel"
+            tabIndex={0}
             className="flex gap-6 md:gap-8 overflow-x-auto snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none'] pb-12 pt-4"
           >
             {AWARDS.map((award, index) => (

@@ -11,6 +11,8 @@
 
 # Backend build
 /backend/dist/
+/backend/private-resumes/
+/backend/uploads/
 
 # TypeScript build info
 *.tsbuildinfo

@@ -5,23 +5,22 @@ import { gsap, ScrollTrigger, useGSAP } from "../../../lib/gsapSetup";
 import { useReducedMotion } from "../../../hooks/useReducedMotion";
 import Link from "next/link";
 import { Button } from "../../ui/button";
+import { getProjectBySlug } from "@/lib/projectsData";
 
 const PROJECTS_DATA = [
   {
     id: "apartment-mumbai",
     number: "01",
-    navTitle: "Apartment, Mumbai",
-    title: "Apartment, Mumbai",
+    title: getProjectBySlug("apartment-mumbai")?.title ?? "Apartment, Mumbai",
     description: "A complete integration of synchronized motorized shades, backlit custom-engraved keypads, zone climate logic, and full audio-video app orchestration.",
     images: [
-      "/images/projects/residential/dixit-nene/1.jpg"
+      "/images/projects/residential/apartment-mumbai/1.jpg"
     ],
     link: "/projects/apartment-mumbai"
   },
   {
     id: "villa-delhi",
     number: "02",
-    navTitle: "Villa, Delhi",
     title: "Villa, Delhi",
     description: "A four-storey architectural masterwork in Shanti Niketan designed by Morphogenesis, powered by an enterprise-grade automation backbone.",
     images: [
@@ -32,11 +31,10 @@ const PROJECTS_DATA = [
   {
     id: "farmhouse-delhi",
     number: "03",
-    navTitle: "Farmhouse, Delhi",
-    title: "Farmhouse, Delhi",
+    title: getProjectBySlug("farmhouse-delhi")?.title ?? "Farmhouse, Delhi",
     description: "Advanced architectural lighting controls, chiller-based HVAC integration, and secure electronic access control systems.",
     images: [
-      "/images/projects/residential/bkt-farms/1.jpg"
+      "/images/projects/residential/farmhouse-delhi/1.jpg"
     ],
     link: "/projects/farmhouse-delhi"
   }
@@ -50,11 +48,6 @@ export function ResidentialCaseStudies() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [imageIndex, setImageIndex] = useState(0);
   const prefersReducedMotion = useReducedMotion();
-
-  // Reset image sequence when active project changes
-  useEffect(() => {
-    setImageIndex(0);
-  }, [activeIndex]);
 
   // Cycle through project images continuously
   useEffect(() => {
@@ -88,7 +81,8 @@ export function ResidentialCaseStudies() {
             PROJECTS_DATA.length - 1,
             Math.floor(self.progress * PROJECTS_DATA.length)
           );
-          setActiveIndex(index);
+          setActiveIndex((current) => current === index ? current : index);
+          setImageIndex(0);
         }
       });
     });
@@ -126,6 +120,7 @@ export function ResidentialCaseStudies() {
       });
     } else {
       setActiveIndex(index);
+      setImageIndex(0);
     }
   };
 
@@ -171,7 +166,7 @@ export function ResidentialCaseStudies() {
                       {project.number}
                     </span>
                     <span className={`text-sm lg:text-base font-light tracking-wide transition-colors duration-300 ${isActive ? 'text-foreground font-medium' : 'text-muted group-hover:text-foreground/50'}`}>
-                      {project.navTitle}
+                      {project.title}
                     </span>
                   </button>
                 </li>

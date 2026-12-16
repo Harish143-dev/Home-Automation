@@ -2,31 +2,36 @@
 
 import { useState } from "react";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
-import { getApiBaseUrl } from "@/lib/api";
+import { trackConversion } from "@/lib/conversions";
+import { apiFetch } from "@/lib/api";
 
 export function NewsletterSignup() {
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [email, setEmail] = useState("");
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (email) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string>();
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!email.trim() || isSubmitting) return;
+    setIsSubmitting(true);
+    setError(undefined);
+    const result = await apiFetch('/leads', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: 'Newsletter Subscriber',
+        email: email.trim(),
+        inquiryType: 'Newsletter',
+        message: 'Subscribed to newsletter updates from website',
+      }),
+    });
+    setIsSubmitting(false);
+    if (result.ok) {
+      trackConversion('newsletter');
       setIsSubscribed(true);
-      try {
-        await fetch(`${getApiBaseUrl()}/leads`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: 'Newsletter Subscriber',
-            email,
-            inquiryType: 'Newsletter',
-            message: 'Subscribed to newsletter updates from website'
-          })
-        });
-      } catch (err) {
-        console.error("Newsletter submission failed", err);
-      }
-      setEmail("");
+    } else {
+      setError(result.error || 'Unable to subscribe. Please try again.');
     }
   };
 
@@ -55,6 +60,8 @@ export function NewsletterSignup() {
             <input
               type="email"
               placeholder="Enter your email address"
+              aria-label="Email address for newsletter"
+              autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -62,17 +69,20 @@ export function NewsletterSignup() {
             />
             <button
               type="submit"
+              aria-label="Subscribe to the newsletter"
+              disabled={isSubmitting}
               className="absolute right-0 top-1/2 -translate-y-1/2 p-2 text-muted-foreground hover:text-foreground transition-colors group"
             >
               <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" />
             </button>
           </form>
         ) : (
-          <div className="flex items-center gap-3 text-accent animate-in fade-in zoom-in duration-500">
+          <div role="status" className="flex items-center gap-3 text-accent animate-in fade-in zoom-in duration-500">
             <CheckCircle2 className="w-5 h-5" />
             <span className="text-base font-light tracking-wide text-foreground">You've successfully subscribed.</span>
           </div>
         )}
+        {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
 
       </div>
     </section>

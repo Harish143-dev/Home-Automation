@@ -1,6 +1,10 @@
 import { Request, Response, NextFunction } from 'express';
 import prisma from '../config/prisma';
 import { projectSchema } from '../schemas';
+import { AuthRequest } from '../middleware/auth';
+import residentialProjectNames from '../config/residentialProjectNames.cjs';
+
+const { getPublicProjectRecord } = residentialProjectNames;
 
 export const createProject = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -24,10 +28,10 @@ export const createProject = async (req: Request, res: Response, next: NextFunct
   }
 };
 
-export const getProjects = async (req: Request, res: Response, next: NextFunction) => {
+export const getProjects = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const projects = await prisma.project.findMany({ orderBy: { createdAt: 'desc' } });
-    res.status(200).json({ success: true, data: projects });
+    res.status(200).json({ success: true, data: req.user ? projects : projects.map(getPublicProjectRecord) });
   } catch (error) {
     next(error);
   }
@@ -38,7 +42,7 @@ export const getProject = async (req: Request, res: Response, next: NextFunction
     const id = parseInt(req.params.id as string, 10);
     const project = await prisma.project.findUnique({ where: { id } });
     if (!project) return res.status(404).json({ success: false, error: 'Project not found' });
-    res.status(200).json({ success: true, data: project });
+    res.status(200).json({ success: true, data: getPublicProjectRecord(project) });
   } catch (error) {
     next(error);
   }

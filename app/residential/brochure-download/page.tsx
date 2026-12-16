@@ -4,7 +4,8 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
-import { getApiBaseUrl } from '@/lib/api';
+import { trackConversion } from "@/lib/conversions";
+import { apiFetch } from '@/lib/api';
 
 export default function BrochureDownloadPage() {
   const router = useRouter();
@@ -33,7 +34,7 @@ export default function BrochureDownloadPage() {
 
     try {
       // 1. Submit lead data to the unified backend API
-      const response = await fetch(`${getApiBaseUrl()}/leads`, {
+      const response = await apiFetch('/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -46,7 +47,8 @@ export default function BrochureDownloadPage() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to record brochure request');
+        setError(response.error || 'Unable to request the brochure. Please try again.');
+        return;
       }
 
       // 2. Trigger the automatic download of the PDF
@@ -59,6 +61,7 @@ export default function BrochureDownloadPage() {
 
       // 3. Redirect to the Thank You page
       router.push('/thank-you');
+      trackConversion('brochure');
     } catch (err) {
       console.error(err);
       setError('An error occurred while submitting. Please try again.');
@@ -75,9 +78,9 @@ export default function BrochureDownloadPage() {
         <div className="w-full max-w-lg bg-card border border-border rounded-2xl p-8 sm:p-12 shadow-xl shadow-black/5">
 
           <div className="text-center mb-10">
-            <h2 className="text-foreground mb-4">
+            <h1 className="text-foreground mb-4">
               Download Brochure
-            </h2>
+            </h1>
             <p className="text-muted text-sm sm:text-base font-light">
               Please provide your details below to access the AT Smart Living Residential Brochure.
             </p>
@@ -85,7 +88,7 @@ export default function BrochureDownloadPage() {
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-6">
             {error && (
-              <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-md text-center">
+              <div role="alert" className="bg-destructive/10 text-destructive text-sm p-3 rounded-md text-center">
                 {error}
               </div>
             )}

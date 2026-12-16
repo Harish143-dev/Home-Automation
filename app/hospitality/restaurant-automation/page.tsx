@@ -13,7 +13,7 @@ import { RestaurantCTA } from "@/components/sections/restaurant/RestaurantCTA";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Restaurant Automation Solutions | AT Smart Living",
+  title: "Hotel Restaurant Automation Solutions | AT Smart Living",
   description: "Create the perfect dining atmosphere with intelligent lighting, immersive audio, and seamless automation designed to elevate guest experiences while improving operational efficiency.",
 };
 

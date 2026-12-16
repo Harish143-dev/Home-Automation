@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { fetchWithAuth } from '../api';
 import { 
   Briefcase, 
@@ -78,11 +78,7 @@ export default function CareersPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [modalError, setModalError] = useState('');
 
-  useEffect(() => {
-    fetchCareers();
-  }, []);
-
-  const fetchCareers = async () => {
+  const fetchCareers = useCallback(async () => {
     try {
       const response = await fetchWithAuth('/careers');
       const data = await response.json();
@@ -94,7 +90,12 @@ export default function CareersPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const load = window.setTimeout(() => void fetchCareers(), 0);
+    return () => window.clearTimeout(load);
+  }, [fetchCareers]);
 
   const openCreateModal = () => {
     setEditingCareer(null);

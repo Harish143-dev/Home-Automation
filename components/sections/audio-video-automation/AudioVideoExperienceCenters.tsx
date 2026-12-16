@@ -1,5 +1,6 @@
 'use client';
 
+import { DELHI_EXPERIENCE_CENTRE_ADDRESS } from "@/lib/contactDetails";
 import React, { useRef } from 'react';
 import { gsap, useGSAP } from '../../../lib/gsapSetup';
 import { useReducedMotion } from '../../../hooks/useReducedMotion';
@@ -11,7 +12,7 @@ const CENTERS = [
   {
     city: "Delhi Experience Centre",
     description: "Experience thoughtfully designed smart home technologies, intelligent lighting control, and integrated automation solutions crafted for modern, high-end residences.",
-    address: "Lower Ground Floor, D20, Block D, Jangpura, New Delhi, Delhi – 110014",
+    address: DELHI_EXPERIENCE_CENTRE_ADDRESS,
     phones: ["011 24324113", "011 45643992", "011 24324115"],
   },
   {

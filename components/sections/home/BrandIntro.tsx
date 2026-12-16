@@ -57,17 +57,12 @@ export function BrandIntro() {
   const [shouldShow, setShouldShow] = React.useState<boolean | null>(null);
 
   React.useEffect(() => {
-    const hasPlayed = sessionStorage.getItem('brandIntroPlayed');
-    if (hasPlayed || prefersReducedMotion) {
-      setShouldShow(false);
-      // Small delay to ensure HeroSection is mounted and listening
-      setTimeout(() => {
-        window.dispatchEvent(new CustomEvent('introComplete'));
-      }, 100);
-    } else {
-      setShouldShow(true);
-      sessionStorage.setItem('brandIntroPlayed', 'true');
-    }
+    const skip = sessionStorage.getItem('brandIntroPlayed') || prefersReducedMotion;
+    const timer = window.setTimeout(() => {
+      setShouldShow(!skip);
+      if (skip) window.dispatchEvent(new CustomEvent('introComplete'));
+    }, skip ? 100 : 0);
+    return () => window.clearTimeout(timer);
   }, [prefersReducedMotion]);
 
   useGSAP(

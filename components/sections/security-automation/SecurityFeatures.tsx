@@ -21,7 +21,7 @@ const FEATURES = [
   {
     id: "video-door-phone",
     title: "Video Door Phone Systems",
-    image: "/images/projects/residential/vishal-udani/1.jpg",
+    image: "/images/projects/residential/private-residence-mumbai/1.jpg",
     description: "See, speak to, and verify visitors from anywhere before granting access through your smartphone or indoor monitor.",
     highlights: ["Two-way communication", "HD video", "Mobile access", "Visitor snapshots"]
   },
@@ -42,7 +42,7 @@ const FEATURES = [
   {
     id: "motion-intrusion",
     title: "Motion & Intrusion Detection",
-    image: "/images/projects/residential/sournika-villa/2.jpg",
+    image: "/images/projects/residential/villa-delhi-ncr/2.jpg",
     description: "Receive instant notifications whenever unexpected movement, forced entry, or unauthorized access is detected.",
     highlights: ["Motion Sensors", "Door & Window Sensors", "Glass Break Detection", "Intrusion Alerts"]
   },

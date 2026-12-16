@@ -11,7 +11,7 @@ const SPACES = [
   {
     title: "Home Theatre & Media Rooms",
     description: "Create immersive entertainment experiences with synchronized audio, video, lighting, and intuitive control.",
-    image: "/images/projects/residential/anubhav-jain-farmhouse/1.jpg"
+    image: "/images/projects/residential/farmhouse-delhi-2/1.jpg"
   },
   {
     title: "Boardrooms & Meeting Rooms",

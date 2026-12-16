@@ -27,7 +27,8 @@ import {
   Power
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { getApiBaseUrl } from '@/lib/api';
+import { trackConversion } from "@/lib/conversions";
+import { apiFetch } from '@/lib/api';
 import { CalculatorType } from './ChooseCalculatorSection';
 import { gsap, useGSAP } from '@/lib/gsapSetup';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -119,6 +120,7 @@ export function InteractiveCalculatorEngine({
 }: InteractiveCalculatorEngineProps) {
   const containerRef = useRef<HTMLElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
+  const fieldPrefix = useId();
   const prefersReducedMotion = useReducedMotion();
 
   // Currencies
@@ -218,7 +220,6 @@ export function InteractiveCalculatorEngine({
   // Estimated implementation investment
   let estimatedInvestment = 0;
   if (activeCalculator === 'home') {
-    const sizeMultiplier = homeSize === 'medium' ? 1 : homeSize === 'large' ? 1.6 : homeSize === 'estate' ? 2.5 : 4.0;
     estimatedInvestment = (annualCostSavings * 2.8) * (selectedSystems.length / 4);
   } else if (activeCalculator === 'office') {
     estimatedInvestment = (annualCostSavings * 2.4) * (selectedSystems.length / 4);
@@ -227,9 +228,9 @@ export function InteractiveCalculatorEngine({
   }
 
   // Payback period in years
-  const paybackYears = annualCostSavings > 0 ? (estimatedInvestment / annualCostSavings) : 2.5;
+  const paybackYears = annualCostSavings > 0 ? (estimatedInvestment / annualCostSavings) : null;
   const fiveYearGrossSavings = annualCostSavings * 5;
-  const fiveYearNetRoi = estimatedInvestment > 0 ? (((fiveYearGrossSavings - estimatedInvestment) / estimatedInvestment) * 100) : 100;
+  const fiveYearNetRoi = estimatedInvestment > 0 ? (((fiveYearGrossSavings - estimatedInvestment) / estimatedInvestment) * 100) : null;
 
   // Category specific metrics
   const hotelSavingsPerRoom = activeCalculator === 'hotel' ? (annualCostSavings / Math.max(1, hotelRooms)) : 0;
@@ -273,14 +274,14 @@ export function InteractiveCalculatorEngine({
       `Est. Energy & Cost Savings: ${effectiveSavingsPercentage}% (~${currencyConf.format(annualCostSavings)}/year)`,
       `Monthly Operational Savings: ~${currencyConf.format(monthlyCostSavings)}/month`,
       `Est. Implementation Investment: ~${currencyConf.format(estimatedInvestment)}`,
-      `Projected Payback Horizon: ${paybackYears.toFixed(1)} years`,
-      `5-Year Projected ROI: ${Math.round(fiveYearNetRoi)}%`,
+      `Projected Payback Horizon: ${paybackYears === null ? 'Not applicable' : paybackYears.toFixed(1) + ' years'}`,
+      `5-Year Projected ROI: ${fiveYearNetRoi === null ? 'Not applicable' : Math.round(fiveYearNetRoi) + '%'}`,
     ].join('\n');
 
     const message = `Automated Energy Feasibility Report Request from ${leadName.trim() || 'Prospect'}:\n\n${details}`;
 
     try {
-      const res = await fetch(`${getApiBaseUrl()}/leads`, {
+      const res = await apiFetch('/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -292,13 +293,14 @@ export function InteractiveCalculatorEngine({
         }),
       });
 
-      const data = await res.json().catch(() => null);
+      const data = res;
 
       if (res.ok) {
+        trackConversion('calculator');
         setLeadFormSubmitted(true);
       } else {
         setLeadSubmitError(
-          data?.error || data?.message || 'Failed to submit report request. Please verify your details.'
+          data?.error || data?.data?.message || 'Failed to submit report request. Please verify your details.'
         );
       }
     } catch (err) {
@@ -324,6 +326,7 @@ export function InteractiveCalculatorEngine({
     <section
       ref={containerRef}
       id="calculator-tool"
+      tabIndex={-1}
       className="py-16 md:py-24 relative w-full bg-background text-foreground"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 md:px-16 lg:px-24">
@@ -353,10 +356,11 @@ export function InteractiveCalculatorEngine({
           <div className="flex flex-wrap items-center justify-center gap-2 p-1.5 bg-black/[0.04] rounded-full border border-border/80 shadow-inner mb-6">
             <button
               onClick={() => onChangeCalculator('home')}
+              aria-pressed={activeCalculator === 'home'}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 ${
                 activeCalculator === 'home'
                   ? 'bg-white text-foreground shadow-sm'
-                  : 'text-muted hover:text-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               <Home className="w-4 h-4 text-accent" />
@@ -365,10 +369,11 @@ export function InteractiveCalculatorEngine({
 
             <button
               onClick={() => onChangeCalculator('office')}
+              aria-pressed={activeCalculator === 'office'}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 ${
                 activeCalculator === 'office'
                   ? 'bg-white text-foreground shadow-sm'
-                  : 'text-muted hover:text-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               <Building2 className="w-4 h-4 text-accent" />
@@ -377,10 +382,11 @@ export function InteractiveCalculatorEngine({
 
             <button
               onClick={() => onChangeCalculator('hotel')}
+              aria-pressed={activeCalculator === 'hotel'}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 ${
                 activeCalculator === 'hotel'
                   ? 'bg-white text-foreground shadow-sm'
-                  : 'text-muted hover:text-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               <Hotel className="w-4 h-4 text-accent" />
@@ -399,7 +405,7 @@ export function InteractiveCalculatorEngine({
                   className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${
                     currency === c
                       ? 'bg-white text-foreground shadow-xs'
-                      : 'text-muted hover:text-foreground'
+                      : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   {c}
@@ -466,7 +472,7 @@ export function InteractiveCalculatorEngine({
                   {/* Monthly Energy Bill */}
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <label className="text-xs uppercase tracking-[0.2em] text-muted font-medium">
+                      <label htmlFor={`${fieldPrefix}-home-bill`} className="text-xs uppercase tracking-[0.2em] text-muted font-medium">
                         Current Monthly Electricity Bill
                       </label>
                       <span className="text-base font-medium text-accent">
@@ -474,7 +480,7 @@ export function InteractiveCalculatorEngine({
                       </span>
                     </div>
 
-                    <input
+                    <input id={`${fieldPrefix}-home-bill`}
                       type="range"
                       min={15000}
                       max={400000}
@@ -510,7 +516,7 @@ export function InteractiveCalculatorEngine({
                   {/* Office Floor Area */}
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <label className="text-xs uppercase tracking-[0.2em] text-muted font-medium">
+                      <label htmlFor={`${fieldPrefix}-office-area`} className="text-xs uppercase tracking-[0.2em] text-muted font-medium">
                         Floor Area (Sq. Ft)
                       </label>
                       <span className="text-base font-medium text-accent">
@@ -518,7 +524,7 @@ export function InteractiveCalculatorEngine({
                       </span>
                     </div>
 
-                    <input
+                    <input id={`${fieldPrefix}-office-area`}
                       type="range"
                       min={5000}
                       max={120000}
@@ -583,7 +589,7 @@ export function InteractiveCalculatorEngine({
                   {/* Monthly Energy Bill */}
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <label className="text-xs uppercase tracking-[0.2em] text-muted font-medium">
+                      <label htmlFor={`${fieldPrefix}-office-bill`} className="text-xs uppercase tracking-[0.2em] text-muted font-medium">
                         Monthly Operating Electricity Bill
                       </label>
                       <span className="text-base font-medium text-accent">
@@ -591,7 +597,7 @@ export function InteractiveCalculatorEngine({
                       </span>
                     </div>
 
-                    <input
+                    <input id={`${fieldPrefix}-office-bill`}
                       type="range"
                       min={80000}
                       max={2000000}
@@ -610,7 +616,7 @@ export function InteractiveCalculatorEngine({
                   {/* Number of Guest Rooms */}
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <label className="text-xs uppercase tracking-[0.2em] text-muted font-medium">
+                      <label htmlFor={`${fieldPrefix}-hotel-rooms`} className="text-xs uppercase tracking-[0.2em] text-muted font-medium">
                         Number of Guest Rooms / Keys
                       </label>
                       <span className="text-base font-medium text-accent">
@@ -618,7 +624,7 @@ export function InteractiveCalculatorEngine({
                       </span>
                     </div>
 
-                    <input
+                    <input id={`${fieldPrefix}-hotel-rooms`}
                       type="range"
                       min={30}
                       max={500}
@@ -683,7 +689,7 @@ export function InteractiveCalculatorEngine({
                   {/* Monthly Energy Bill */}
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <label className="text-xs uppercase tracking-[0.2em] text-muted font-medium">
+                      <label htmlFor={`${fieldPrefix}-hotel-bill`} className="text-xs uppercase tracking-[0.2em] text-muted font-medium">
                         Total Monthly Property Electricity Bill
                       </label>
                       <span className="text-base font-medium text-accent">
@@ -691,7 +697,7 @@ export function InteractiveCalculatorEngine({
                       </span>
                     </div>
 
-                    <input
+                    <input id={`${fieldPrefix}-hotel-bill`}
                       type="range"
                       min={200000}
                       max={4000000}
@@ -832,7 +838,7 @@ export function InteractiveCalculatorEngine({
                   <span className="text-lg sm:text-xl font-light text-foreground">
                     {currencyConf.format(monthlyCostSavings)}
                   </span>
-                  <span className="block text-[11px] text-muted/70 mt-0.5">Recurring cashflow</span>
+                  <span className="block text-[11px] text-muted-foreground mt-0.5">Recurring cashflow</span>
                 </div>
 
                 <div className="p-4 rounded-xl bg-black/[0.02] border border-border/70 text-left">
@@ -840,9 +846,9 @@ export function InteractiveCalculatorEngine({
                     Estimated Payback
                   </span>
                   <span className="text-lg sm:text-xl font-light text-accent">
-                    {paybackYears.toFixed(1)} Years
+                    {paybackYears === null ? 'Not applicable' : `${paybackYears.toFixed(1)} years`}
                   </span>
-                  <span className="block text-[11px] text-muted/70 mt-0.5">Capital recovery</span>
+                  <span className="block text-[11px] text-muted-foreground mt-0.5">Capital recovery</span>
                 </div>
 
                 {activeCalculator === 'hotel' && (
@@ -853,7 +859,7 @@ export function InteractiveCalculatorEngine({
                     <span className="text-lg sm:text-xl font-light text-foreground">
                       {currencyConf.format(hotelSavingsPerRoom)} / room / year
                     </span>
-                    <span className="block text-[11px] text-muted/70 mt-0.5">
+                    <span className="block text-[11px] text-muted-foreground mt-0.5">
                       Direct operational margin boost across {hotelRooms} rooms
                     </span>
                   </div>
@@ -867,7 +873,7 @@ export function InteractiveCalculatorEngine({
                     <span className="text-lg sm:text-xl font-light text-foreground">
                       {currencyConf.format(officeSavingsPerSqFt)} / sq.ft / year
                     </span>
-                    <span className="block text-[11px] text-muted/70 mt-0.5">
+                    <span className="block text-[11px] text-muted-foreground mt-0.5">
                       Direct facility OPEX reduction across {officeArea.toLocaleString('en-US')} sq.ft
                     </span>
                   </div>
@@ -881,7 +887,7 @@ export function InteractiveCalculatorEngine({
                     <span className="text-lg sm:text-xl font-light text-foreground">
                       {currencyConf.format(fiveYearGrossSavings)}
                     </span>
-                    <span className="block text-[11px] text-muted/70 mt-0.5">
+                    <span className="block text-[11px] text-muted-foreground mt-0.5">
                       Compounded savings over standard 5-year operating lifecycle
                     </span>
                   </div>
@@ -929,7 +935,7 @@ export function InteractiveCalculatorEngine({
                   size="lg"
                   className="w-full justify-center"
                 >
-                  Download Indicative Summary
+                  Request a Detailed Estimate
                 </Button>
 
                 <Link href="/contact" className="w-full">
@@ -992,10 +998,10 @@ export function InteractiveCalculatorEngine({
 
                 <form onSubmit={handleLeadSubmit} className="space-y-4">
                   <div>
-                    <label className="block text-xs uppercase tracking-wider text-muted mb-1.5">
+                    <label htmlFor={`${fieldPrefix}-name`} className="block text-xs uppercase tracking-wider text-muted mb-1.5">
                       Your Full Name *
                     </label>
-                    <input
+                    <input id={`${fieldPrefix}-name`}
                       type="text"
                       required
                       value={leadName}
@@ -1006,10 +1012,10 @@ export function InteractiveCalculatorEngine({
                   </div>
 
                   <div>
-                    <label className="block text-xs uppercase tracking-wider text-muted mb-1.5">
+                    <label htmlFor={`${fieldPrefix}-email`} className="block text-xs uppercase tracking-wider text-muted mb-1.5">
                       Email Address *
                     </label>
-                    <input
+                    <input id={`${fieldPrefix}-email`}
                       type="email"
                       required
                       value={leadEmail}
@@ -1021,10 +1027,10 @@ export function InteractiveCalculatorEngine({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs uppercase tracking-wider text-muted mb-1.5">
+                      <label htmlFor={`${fieldPrefix}-phone`} className="block text-xs uppercase tracking-wider text-muted mb-1.5">
                         Phone Number
                       </label>
-                      <input
+                      <input id={`${fieldPrefix}-phone`}
                         type="tel"
                         value={leadPhone}
                         onChange={(e) => setLeadPhone(e.target.value)}
@@ -1034,10 +1040,10 @@ export function InteractiveCalculatorEngine({
                     </div>
 
                     <div>
-                      <label className="block text-xs uppercase tracking-wider text-muted mb-1.5">
+                      <label htmlFor={`${fieldPrefix}-city`} className="block text-xs uppercase tracking-wider text-muted mb-1.5">
                         City / Location
                       </label>
-                      <input
+                      <input id={`${fieldPrefix}-city`}
                         type="text"
                         value={leadCity}
                         onChange={(e) => setLeadCity(e.target.value)}
@@ -1055,7 +1061,7 @@ export function InteractiveCalculatorEngine({
                       disabled={isSubmittingLead}
                       className="w-full justify-center"
                     >
-                      {isSubmittingLead ? 'Generating & Sending...' : 'Generate & Email My Report'}
+                      {isSubmittingLead ? 'Sending request…' : 'Send Report Request'}
                     </Button>
                   </div>
                 </form>
@@ -1069,7 +1075,7 @@ export function InteractiveCalculatorEngine({
                   Report Request Confirmed
                 </h3>
                 <p className="font-light text-sm text-muted mb-6 max-w-sm mx-auto">
-                  Thank you, {leadName || 'Client'}. Our systems engineering team has logged your {activeCalculator} parameters and will send the detailed indicative audit to {leadEmail}.
+                  Thank you, {leadName || 'Client'}. We received your {activeCalculator} details and will follow up at {leadEmail}.
                 </p>
                 <Button onClick={resetLeadForm} variant="outline" size="sm">
                   Close Window

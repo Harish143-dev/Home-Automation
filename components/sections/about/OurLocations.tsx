@@ -1,12 +1,13 @@
 "use client";
 
+import { DELHI_EXPERIENCE_CENTRE_ADDRESS } from "@/lib/contactDetails";
 import React from "react";
 import { MapPin, Phone } from "lucide-react";
 
 const LOCATIONS = [
   {
     city: "Delhi",
-    address: "Lower Ground Floor, D20, Block D, Jangpura, New Delhi, Delhi 110014",
+    address: DELHI_EXPERIENCE_CENTRE_ADDRESS,
     phones: ["+91-11-24324113", "+91-11-45643992", "+91-11-24324115"]
   },
   {

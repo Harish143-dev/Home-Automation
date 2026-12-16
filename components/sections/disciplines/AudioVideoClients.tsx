@@ -7,34 +7,34 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 const CLIENTS = [
   {
-    name: 'Madhuri Dixit',
+    name: 'Apartment, Mumbai',
     type: 'Celebrity Residence',
     location: 'Mumbai',
-    image: '/images/projects/residential/dixit-nene/1.jpg',
+    image: '/images/projects/residential/apartment-mumbai/1.jpg',
   },
   {
     name: 'Rajan Mittal',
     type: 'Airtel, Private Estate',
     location: 'Delhi',
-    image: '/images/projects/residential/bhartiya-residence/1.jpg',
+    image: '/images/projects/residential/private-residence-delhi-3/1.jpg',
   },
   {
-    name: 'BKT Farms',
+    name: 'Farmhouse, Delhi',
     type: 'Expansive Farmhouse',
     location: 'Outskirts',
-    image: '/images/projects/residential/bkt-farms/1.jpg',
+    image: '/images/projects/residential/farmhouse-delhi/1.jpg',
   },
   {
     name: 'Atul Raheja',
     type: 'Premium Residence',
     location: 'Mumbai',
-    image: '/images/projects/residential/anubhav-jain-farmhouse/1.jpg',
+    image: '/images/projects/residential/farmhouse-delhi-2/1.jpg',
   },
   {
     name: 'Khazana Jewellery',
     type: 'Commercial Retail',
     location: 'Chennai',
-    image: '/images/projects/residential/indiabulls-mumbai-residence/1.webp',
+    image: '/images/projects/residential/apartment-mumbai-2/1.webp',
   },
   {
     name: 'Ujjawal Munjal',
@@ -120,7 +120,7 @@ export function AudioVideoClients() {
             Trusted by India's Leading Homeowners & Visionaries
           </h2>
           <p className="client-header-text text-sm md:text-base font-light tracking-wide text-foreground/70 leading-relaxed text-balance">
-            ATPL is trusted by India&apos;s leading homeowners, business leaders, celebrities, and prestigious residences. Its portfolio includes distinguished clients such as Madhuri Dixit, Rajan Mittal (Airtel), BKT Farms, Atul Raheja, Khazana Jewellery (Chennai), along with hundreds of premium homes across the country.
+            ATPL is trusted by India&apos;s leading homeowners, business leaders, celebrities, and prestigious residences. Its portfolio includes distinguished clients such as Rajan Mittal (Airtel), Atul Raheja, Khazana Jewellery (Chennai), along with hundreds of premium homes across the country.
           </p>
         </div>
       </div>

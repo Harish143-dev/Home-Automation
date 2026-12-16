@@ -1,0 +1,21 @@
+BEGIN;
+
+ALTER TABLE "Blog"
+  ADD COLUMN IF NOT EXISTS "category" TEXT DEFAULT 'Smart Living',
+  ADD COLUMN IF NOT EXISTS "description" TEXT,
+  ADD COLUMN IF NOT EXISTS "imageUrl" TEXT,
+  ADD COLUMN IF NOT EXISTS "keyTakeaways" TEXT,
+  ADD COLUMN IF NOT EXISTS "publishedAt" TIMESTAMP(3),
+  ALTER COLUMN "author" SET DEFAULT 'ATPL Team';
+ALTER TABLE "Blog" ALTER COLUMN "publishedAt" SET DEFAULT CURRENT_TIMESTAMP;
+
+ALTER TABLE "Career"
+  ADD COLUMN IF NOT EXISTS "department" TEXT DEFAULT 'Engineering & Operations',
+  ADD COLUMN IF NOT EXISTS "experience" TEXT DEFAULT 'Open Opportunity',
+  ALTER COLUMN "location" SET DEFAULT 'New Delhi, India',
+  ALTER COLUMN "type" SET DEFAULT 'Full Time';
+
+ALTER TABLE "Project"
+  ADD COLUMN IF NOT EXISTS "type" TEXT DEFAULT 'Residential';
+
+COMMIT;

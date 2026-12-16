@@ -5,9 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock, CalendarDays, Search, FolderKanban } from "lucide-react";
 import { cn, stripHtml } from "@/lib/utils";
-import { getApiBaseUrl } from "@/lib/api";
 import { ProjectCardSkeleton } from "@/components/ui/skeleton";
-import { PROJECTS_DATA } from "@/lib/projectsData";
+import { getProjectBySlug, getProjectImages, PROJECTS_DATA, slugifyProjectTitle } from "@/lib/projectsData";
 
 const CATEGORIES = ["All Projects", "Residential", "Hospitality", "Commercial", "Restaurant"];
 
@@ -16,7 +15,7 @@ interface ProjectItem {
   slug: string;
   title: string;
   category: string;
-  image: string;
+  image: string | null;
   description: string;
   date: string;
   readTime: string;
@@ -82,13 +81,6 @@ function detectCategory(imageUrl?: string | null, title?: string): string {
   return "Residential";
 }
 
-function slugify(text: string) {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)+/g, "");
-}
-
 export function ProjectGrid() {
   const [activeCategory, setActiveCategory] = useState("All Projects");
   const [searchQuery, setSearchQuery] = useState("");
@@ -98,19 +90,21 @@ export function ProjectGrid() {
   const ITEMS_PER_PAGE = 12;
 
   useEffect(() => {
-    fetch(`${getApiBaseUrl()}/projects`)
+    fetch("/api/projects")
       .then((res) => res.json())
       .then((data) => {
         if (data.success && Array.isArray(data.data) && data.data.length > 0) {
           const liveProjects: ProjectItem[] = data.data.map((p: any) => {
-            const category = p.type || detectCategory(p.imageUrl, p.title);
-            const slug = slugify(p.title) || `project-${p.id}`;
+            const slug = p.slug || slugifyProjectTitle(p.title) || `project-${p.id}`;
+            const catalogProject = getProjectBySlug(slug);
+            const [image] = getProjectImages(catalogProject, p.imageUrl);
+            const category = p.type || catalogProject?.category || detectCategory(image, p.title);
             return {
               id: `project-${p.id}`,
               slug,
               title: p.title,
               category,
-              image: p.imageUrl || "/images/projects/residential/anubhav-jain-farmhouse/1.jpg",
+              image: image ?? null,
               description: p.description,
               date: new Date(p.createdAt).toLocaleDateString("en-US", {
                 month: "short",
@@ -121,7 +115,8 @@ export function ProjectGrid() {
               href: `/projects/${slug}`,
             };
           });
-          setAllProjects(liveProjects);
+          const slugs = new Set(liveProjects.map((project) => project.slug));
+          setAllProjects([...liveProjects, ...DEFAULT_PROJECTS.filter((project) => !slugs.has(project.slug))]);
         }
         else {
           setAllProjects(DEFAULT_PROJECTS);
@@ -170,7 +165,7 @@ export function ProjectGrid() {
       {/* Filters & Search */}
       <div className="w-full flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-border pb-4">
         {/* Category Pills */}
-        <div className="w-full overflow-x-auto no-scrollbar">
+        <div className="w-full overflow-x-auto no-scrollbar" role="region" aria-label="Project categories" tabIndex={0}>
           <div className="flex items-center gap-2 md:gap-4 min-w-max">
             {CATEGORIES.map((cat) => (
               <button
@@ -227,12 +222,14 @@ export function ProjectGrid() {
             >
               {/* Image Container */}
               <div className="relative w-full aspect-4/3 overflow-hidden bg-muted">
-                <Image
-                  src={project.image}
-                  alt={project.title}
-                  fill
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
-                />
+                {project.image && (
+                  <Image
+                    src={project.image}
+                    alt={project.title}
+                    fill
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                )}
                 <div className="absolute top-4 left-4 bg-background/80 backdrop-blur-md px-3 py-1 rounded-full border border-white/10">
                   <span className="tracking-widest text-xs text-foreground font-medium">
                     {project.category}
@@ -277,7 +274,7 @@ export function ProjectGrid() {
       {/* Pagination Controls */}
       {totalPages > 1 && !isLoading && (
         <div className="mt-12 flex justify-center w-full">
-          <div className="flex items-center gap-1 sm:gap-2">
+          <nav aria-label="Project pagination" className="flex w-full flex-wrap items-center justify-center gap-1 sm:gap-2">
             <button
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
@@ -285,14 +282,16 @@ export function ProjectGrid() {
             >
               &lt; Previous
             </button>
+            <span className="px-2 text-sm text-foreground sm:hidden" aria-live="polite">{currentPage} of {totalPages}</span>
             {Array.from({ length: totalPages }).map((_, i) => {
               const pageNum = i + 1;
               return (
                 <button
                   key={pageNum}
+                  aria-current={currentPage === pageNum ? "page" : undefined}
                   onClick={() => setCurrentPage(pageNum)}
                   className={cn(
-                    "w-8 sm:w-10 h-8 sm:h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors",
+                    "hidden w-10 h-10 sm:flex items-center justify-center rounded-full text-sm font-medium transition-colors",
                     currentPage === pageNum
                       ? "bg-foreground text-background"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -309,7 +308,7 @@ export function ProjectGrid() {
             >
               Next &gt;
             </button>
-          </div>
+          </nav>
         </div>
       )}
     </div>

@@ -29,7 +29,7 @@ const AREAS = [
     id: "garage",
     title: "Garage",
     description: "Control garage access remotely, monitor vehicle movement, and receive notifications whenever the garage door is opened or left unattended.",
-    image: "/images/projects/residential/anubhav-jain-farmhouse/1.jpg",
+    image: "/images/projects/residential/farmhouse-delhi-2/1.jpg",
   },
   {
     id: "balcony",
@@ -41,7 +41,7 @@ const AREAS = [
     id: "garden",
     title: "Garden",
     description: "Secure outdoor spaces with weather-resistant CCTV cameras, perimeter motion sensors, and smart lighting that activates automatically when movement is detected.",
-    image: "/images/projects/residential/aranyak-farmhouse/1.jpg",
+    image: "/images/projects/residential/farmhouse-delhi-ncr/1.jpg",
   }
 ];
 

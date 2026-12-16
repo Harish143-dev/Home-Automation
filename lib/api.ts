@@ -5,71 +5,34 @@
  */
 
 export const getApiBaseUrl = (): string => {
-  // If running on the server (Node.js / Next SSR inside Docker)
-  if (typeof window === 'undefined') {
-    return (
-      process.env.INTERNAL_API_URL ||
-      process.env.NEXT_PUBLIC_API_URL ||
-      'http://localhost:5000/api'
-    );
+  if (typeof window === 'undefined' && process.env.INTERNAL_API_URL) {
+    return process.env.INTERNAL_API_URL.replace(/\/$/, '');
   }
-
-  // If running in the browser
-  if (process.env.NEXT_PUBLIC_API_URL) {
-    return process.env.NEXT_PUBLIC_API_URL;
-  }
-
-  // In production with reverse proxy, use relative /api
-  if (process.env.NODE_ENV === 'production') {
-    return '/api';
-  }
-
-  // Default local dev fallback
-  return 'http://localhost:5000/api';
+  return (process.env.NEXT_PUBLIC_API_URL || '/api').replace(/\/$/, '');
 };
 
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   success: boolean;
   data?: T;
   error?: string;
   message?: string;
-  details?: any;
+  details?: unknown;
 }
 
-/**
- * Perform a typed API fetch with automatic base URL resolution.
- */
-export async function apiFetch<T = any>(
-  endpoint: string,
-  options: RequestInit = {}
-): Promise<{ ok: boolean; status: number; data?: ApiResponse<T>; error?: string }> {
-  const baseUrl = getApiBaseUrl().replace(/\/$/, '');
-  const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
-  const url = `${baseUrl}${cleanEndpoint}`;
+export async function apiFetch<T = unknown>(endpoint: string, options: RequestInit = {}) {
+  const fallback = 'The service is temporarily unavailable. Please try again later.';
+  const path = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const headers = new Headers(options.headers);
+  if (typeof options.body === 'string' && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
 
   try {
-    const res = await fetch(url, {
-      ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        ...(options.headers || {}),
-      },
-    });
-
-    const data = await res.json().catch(() => null);
-
-    return {
-      ok: res.ok,
-      status: res.status,
-      data,
-      error: !res.ok ? (data?.error || `HTTP error ${res.status}`) : undefined,
-    };
-  } catch (err: any) {
-    console.error(`[API] Network error fetching ${url}:`, err);
-    return {
-      ok: false,
-      status: 0,
-      error: err.message || 'Unable to connect to the server',
-    };
+    const response = await fetch(`${getApiBaseUrl()}${path}`, { ...options, headers });
+    const data: ApiResponse<T> | null = await response.json().catch(() => null);
+    const ok = response.ok && data?.success === true;
+    return { ok, status: response.status, data, error: ok ? undefined : data?.error || fallback };
+  } catch {
+    return { ok: false, status: 0, data: null, error: fallback };
   }
 }

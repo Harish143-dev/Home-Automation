@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { fetchWithAuth } from '../api';
 import {
   FolderKanban,
@@ -58,13 +58,9 @@ export default function ProjectsPage() {
   const [modalError, setModalError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    fetchProjects();
-  }, []);
-
-  const fetchProjects = async () => {
+  const fetchProjects = useCallback(async () => {
     try {
-      const response = await fetchWithAuth('/projects');
+      const response = await fetchWithAuth('/projects/admin');
       const data = await response.json();
       if (data.success) {
         setProjects(data.data);
@@ -74,7 +70,12 @@ export default function ProjectsPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const load = window.setTimeout(() => void fetchProjects(), 0);
+    return () => window.clearTimeout(load);
+  }, [fetchProjects]);
 
   const openCreateModal = () => {
     setEditingProject(null);

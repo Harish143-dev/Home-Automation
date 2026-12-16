@@ -1,12 +1,13 @@
 "use client";
 
+import { DELHI_EXPERIENCE_CENTRE_ADDRESS } from "@/lib/contactDetails";
 import { useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ArrowRight } from "lucide-react";
 
 const LOCATIONS = [
-  { id: "delhi", city: "New Delhi", title: "Experience Centre", address: "D20, Block D, Jangpura, New Delhi - 110014" },
+  { id: "delhi", city: "New Delhi", title: "Experience Centre", address: DELHI_EXPERIENCE_CENTRE_ADDRESS },
   { id: "mumbai", city: "Mumbai", title: "Experience Centre", address: "Parijat House, Apte Properties, Worli, Mumbai - 400018" },
   { id: "bangalore", city: "Bengaluru", title: "Experience Centre", address: "100 Feet Ring Road, Banashankari 3rd Stage, Bangalore - 560085" },
 ];

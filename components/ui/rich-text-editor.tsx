@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
@@ -40,12 +40,6 @@ export function RichTextEditor({
   className = "",
 }: RichTextEditorProps) {
   const [showSource, setShowSource] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -87,7 +81,7 @@ export function RichTextEditor({
     }
   }, [value, editor]);
 
-  if (!isMounted || !editor) {
+  if (!editor) {
     return (
       <div
         className={`w-full rounded-xl border border-border bg-background p-4 animate-pulse flex items-center justify-center text-xs text-muted font-light ${className}`}

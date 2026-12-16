@@ -32,7 +32,7 @@ const TESTIMONIALS: Testimonial[] = [
     text: "I am already working with the company from last 13 years. This experience center will make the difference in their profile.",
   },
   {
-    name: "Sanjeet Bhasin",
+    name: "Homeowner, Delhi",
     text: "The team has been extremely proactive and patient with the handover. They’ve always send their team whenever and wherever the support is needed. There are still some teething issues, but we’ve always managed to seek their support - they’ve maintained great relationships and post installation services are on point.",
   },
   {

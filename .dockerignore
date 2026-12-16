@@ -8,7 +8,13 @@ scratch
 .env
 .env.local
 .env*.local
-backend
+backend/*
+!backend/src/
+backend/src/*
+!backend/src/config/
+backend/src/config/*
+!backend/src/config/residentialProjectNames.cjs
+!backend/src/config/residentialProjectNames.d.cts
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

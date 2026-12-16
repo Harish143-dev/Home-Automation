@@ -21,7 +21,7 @@ const SPACES = [
   {
     title: "Improve Comfort",
     description: "Bright contemporary room where motorized shades reduce harsh sunlight/glare while keeping the space naturally lit.",
-    image: "/images/projects/residential/bhartiya-residence/1.jpg"
+    image: "/images/projects/residential/private-residence-delhi-3/1.jpg"
   },
   {
     title: "Save Energy",

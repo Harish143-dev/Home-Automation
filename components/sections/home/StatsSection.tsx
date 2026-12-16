@@ -4,6 +4,7 @@ import React, { useRef } from 'react';
 import { DURATION, EASE } from '../../../lib/animation.config';
 import { gsap, useGSAP } from '../../../lib/gsapSetup';
 import { scheduleScrollRefresh } from '../../../lib/scrollRefresh';
+import { useReducedMotion } from '../../../hooks/useReducedMotion';
 
 const STATS = [
   { prefix: 'Over', value: '24', label: 'Years of Industry Experience' },
@@ -16,14 +17,15 @@ export function StatsSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const leftColRef = useRef<HTMLDivElement>(null);
   const statsRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const reduceMotion = useReducedMotion();
 
   useGSAP(() => {
+    if (reduceMotion) return;
 
-    // 1. Initial fade-in for the left sticky column
+    // Keep the text readable while the sections move into place.
     gsap.fromTo(leftColRef.current,
-      { opacity: 0, y: 30 },
+      { y: 30 },
       {
-        opacity: 1,
         y: 0,
         duration: DURATION.slow,
         ease: EASE.reveal,
@@ -39,10 +41,8 @@ export function StatsSection() {
     statsRefs.current.forEach((el) => {
       if (!el) return;
       gsap.fromTo(el, {
-        opacity: 0,
         y: 60
       }, {
-        opacity: 1,
         y: 0,
         duration: DURATION.slow,
         ease: EASE.reveal,
@@ -56,7 +56,7 @@ export function StatsSection() {
 
     scheduleScrollRefresh();
 
-  }, { scope: sectionRef, dependencies: [] });
+  }, { scope: sectionRef, dependencies: [reduceMotion], revertOnUpdate: true });
 
   return (
     <section
@@ -65,7 +65,7 @@ export function StatsSection() {
     >
       <div className="max-w-7xl w-full mx-auto flex flex-col md:flex-row gap-12 sm:gap-16 md:gap-20 lg:gap-32 items-start">
 
-        <div ref={leftColRef} className="w-full md:w-1/2 md:sticky md:top-[20vh] pb-6 md:pb-0 opacity-0">
+        <div ref={leftColRef} className="w-full md:w-1/2 md:sticky md:top-[20vh] pb-6 md:pb-0">
           <h2 className=" text-foreground mb-6 sm:mb-8">
             The Architecture of Intelligence
           </h2>
@@ -81,7 +81,7 @@ export function StatsSection() {
             <div
               key={i}
               ref={el => { statsRefs.current[i] = el; }}
-              className="flex flex-col border-b border-black/5 pb-6 sm:pb-8 last:border-b-0 last:pb-0 group cursor-default opacity-0"
+              className="flex flex-col border-b border-black/5 pb-6 sm:pb-8 last:border-b-0 last:pb-0 group cursor-default"
             >
               {stat.prefix && <span className="tracking-[0.3em] text-xs sm:text-sm md:text-base text-accent mt-5 mb-1 sm:mb-2 block">{stat.prefix}</span>}
               <div className="font-light tracking-wide leading-none text-foreground mb-3 sm:mb-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 text-4xl sm:text-5xl md:text-6xl">

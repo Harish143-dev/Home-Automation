@@ -2,31 +2,36 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import FullscreenMenu from './FullscreenMenu';
 
 export function NavBar() {
+  const pathname = usePathname();
+  return <RouteNavBar key={pathname} pathname={pathname} />;
+}
+
+function RouteNavBar({ pathname }: { pathname: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
   const [isIntroRunning, setIsIntroRunning] = useState(false);
   const [isDarkSection, setIsDarkSection] = useState(false);
-  const lastScrollY = useRef(0);
-  const pathname = usePathname();
-
-  // Reset visibility and close menu on route change
-  useEffect(() => {
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
+  const closeMenu = useCallback(() => {
     setIsOpen(false);
-    setIsVisible(true);
-  }, [pathname]);
-
+    menuToggleRef.current?.focus({ preventScroll: true });
+  }, []);
+  const lastScrollY = useRef(0);
   // Lock body scroll when menu is open
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => { document.body.style.overflow = ''; };
+    if (!isOpen) return;
+    const content = document.getElementById('site-content');
+    const previousOverflow = document.body.style.overflow;
+    if (content) content.inert = true;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      if (content) content.inert = false;
+      document.body.style.overflow = previousOverflow;
+    };
   }, [isOpen]);
 
   // Detect whether the navbar is currently over a dark or green (bg-secondary) background section
@@ -97,7 +102,8 @@ export function NavBar() {
       >
         <div className="pointer-events-auto">
           <Link 
-            href="/" 
+            href="/"
+            tabIndex={isOpen ? -1 : undefined}
             onClick={() => setIsOpen(false)}
             className="transition-opacity hover:opacity-75 drop-shadow-sm flex items-center"
           >
@@ -111,9 +117,12 @@ export function NavBar() {
 
         <div className="pointer-events-auto">
           <button
-            onClick={() => setIsOpen(!isOpen)}
+            ref={menuToggleRef}
+            onClick={() => isOpen ? closeMenu() : setIsOpen(true)}
+            aria-expanded={isOpen}
+            aria-controls="fullscreen-menu"
             className={`group relative flex h-10 w-10 sm:h-12 sm:w-12 flex-col items-center justify-center gap-1.5 rounded-full backdrop-blur-md border transition-all duration-500 focus:outline-none ${isOpen ? 'bg-black/5 border-black/10 text-black hover:bg-black/10' : isDarkSection ? 'bg-white/10 border-white/20 text-white hover:bg-white/20' : 'bg-white/60 border-black/10 text-black hover:bg-white/40'}`}
-            aria-label="Toggle Menu"
+            aria-label={isOpen ? "Close menu" : "Open menu"}
           >
             <span className={`block h-0.5 w-5 bg-current transition-all duration-500 ease-[cubic-bezier(0.87,0,0.13,1)] ${isOpen ? 'rotate-45 translate-y-1' : 'group-hover:w-6'}`} />
             <span className={`block h-0.5 w-5 bg-current transition-all duration-500 ease-[cubic-bezier(0.87,0,0.13,1)] ${isOpen ? '-rotate-45 -translate-y-1' : ''}`} />
@@ -123,7 +132,7 @@ export function NavBar() {
 
       <FullscreenMenu
         isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
+        onClose={closeMenu}
       />
     </>
   );

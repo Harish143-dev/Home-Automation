@@ -50,7 +50,7 @@ const ENVIRONMENTS = [
     ],
     cta: "Explore Commercial Solutions",
     href: "/commercial",
-    image: "/images/projects/residential/vishal-udani/1.jpg"
+    image: "/images/projects/residential/private-residence-mumbai/1.jpg"
   }
 ];
 

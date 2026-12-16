@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { fetchWithAuth } from '../api';
 import { Loader2, Mail, Trash2, Search, Eye, X, Phone, Calendar, Tag } from 'lucide-react';
 import { AdminTableSkeleton } from '@/components/ui/skeleton';
@@ -22,11 +22,7 @@ export default function LeadsPage() {
   const [activeLead, setActiveLead] = useState<Lead | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    fetchLeads();
-  }, []);
-
-  const fetchLeads = async () => {
+  const fetchLeads = useCallback(async () => {
     try {
       const response = await fetchWithAuth('/leads');
       const data = await response.json();
@@ -38,7 +34,12 @@ export default function LeadsPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const load = window.setTimeout(() => void fetchLeads(), 0);
+    return () => window.clearTimeout(load);
+  }, [fetchLeads]);
 
   const handleDelete = async (id: string) => {
     if (!confirm('Are you sure you want to permanently delete this lead?')) return;

@@ -18,7 +18,7 @@ const SERVICES_DATA = [
       "Scene-based keypad control",
       "Audio video control"
     ],
-    image: "/images/projects/residential/bhartiya-residence/1.jpg"
+    image: "/images/projects/residential/private-residence-delhi-3/1.jpg"
   },
   {
     id: "audio-video",
@@ -33,7 +33,7 @@ const SERVICES_DATA = [
       "Landscape outdoor areas",
       "Home theatre"
     ],
-    image: "/images/projects/residential/aranyak-farmhouse/1.jpg"
+    image: "/images/projects/residential/farmhouse-delhi-ncr/1.jpg"
   },
   {
     id: "security",
@@ -47,7 +47,7 @@ const SERVICES_DATA = [
       "Alarm intrusion detection",
       "Glass break detection sensors"
     ],
-    image: "/images/projects/residential/sanjeet-bhasin/1.jpg"
+    image: "/images/projects/residential/private-residence-delhi-2/1.jpg"
   },
   {
     id: "shades",
@@ -57,7 +57,7 @@ const SERVICES_DATA = [
       "Light control based on time & sunlight",
       "Privacy control with one-touch or scene-based operation"
     ],
-    image: "/images/projects/residential/nakul-bhatia/1.jpg"
+    image: "/images/projects/residential/private-residence-delhi-4/1.jpg"
   },
   {
     id: "hvac",
@@ -67,7 +67,7 @@ const SERVICES_DATA = [
       "Automated climate adjustment based on occupancy",
       "Energy-optimized operation for reduced consumption"
     ],
-    image: "/images/projects/residential/sournika-villa/1.jpg"
+    image: "/images/projects/residential/villa-delhi-ncr/1.jpg"
   },
   {
     id: "amc",
@@ -77,7 +77,7 @@ const SERVICES_DATA = [
       "Annual system health audits",
       "24x7 priority technical assistance"
     ],
-    image: "/images/projects/residential/anubhav-jain-farmhouse/1.jpg"
+    image: "/images/projects/residential/farmhouse-delhi-2/1.jpg"
   }
 ];
 

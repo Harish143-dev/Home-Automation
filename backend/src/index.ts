@@ -15,6 +15,7 @@ import authRoutes from './routes/authRoutes';
 import { errorHandler } from './middleware/errorHandler';
 
 const app = express();
+app.set('trust proxy', env.TRUST_PROXY_HOPS);
 
 // Security HTTP headers
 app.use(helmet());
@@ -54,7 +55,18 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Static file serving for uploads
 import path from 'path';
-app.use('/uploads', express.static(path.join(__dirname, '../../uploads')));
+app.use('/uploads', (req, res, next) => {
+  let filename: string;
+  try {
+    filename = decodeURIComponent(req.path);
+  } catch {
+    return res.sendStatus(404);
+  }
+  if (!/^\/image-[\w-]+\.(avif|gif|jpe?g|png|webp)$/i.test(filename)) {
+    return res.sendStatus(404);
+  }
+  next();
+}, express.static(path.join(__dirname, '../../uploads')));
 
 // Health check with database connectivity probe
 app.get('/api/health', async (_req, res) => {

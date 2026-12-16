@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { fetchWithAuth } from '../api';
 import { Loader2, UserCheck, Trash2, Mail, FileText, Search, Eye, X, Phone, Briefcase, Calendar } from 'lucide-react';
 import { AdminTableSkeleton } from '@/components/ui/skeleton';
@@ -22,12 +22,27 @@ export default function CareerApplicationsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeApp, setActiveApp] = useState<CareerApp | null>(null);
+  const [downloadError, setDownloadError] = useState('');
 
-  useEffect(() => {
-    fetchApps();
-  }, []);
+  async function downloadResume(id: string) {
+    setDownloadError('');
+    try {
+      const response = await fetchWithAuth(`/career-applications/${id}/resume`);
+      if (!response.ok) throw new Error('Résumé unavailable');
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = response.headers.get('Content-Disposition')?.match(/filename="([^"]+)"/)?.[1] || 'resume';
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      setDownloadError('The résumé could not be downloaded.');
+    }
+  }
 
-  const fetchApps = async () => {
+
+  const fetchApps = useCallback(async () => {
     try {
       const response = await fetchWithAuth('/career-applications');
       const data = await response.json();
@@ -39,7 +54,12 @@ export default function CareerApplicationsPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const load = window.setTimeout(() => void fetchApps(), 0);
+    return () => window.clearTimeout(load);
+  }, [fetchApps]);
 
   const handleDelete = async (id: string) => {
     if (!confirm('Are you sure you want to permanently delete this application?')) return;
@@ -158,7 +178,7 @@ export default function CareerApplicationsPage() {
                         Exp: {app.experience}
                       </span>
                     </td>
-                    <td className="py-4 px-6 text-sm text-muted max-w-55 truncate cursor-pointer hover:text-foreground" onClick={() => setActiveApp(app)}>
+                    <td className="py-4 px-6 text-sm text-muted max-w-55 truncate cursor-pointer hover:text-foreground" onClick={() => { setDownloadError(''); setActiveApp(app); }}>
                       {app.message || '-'}
                     </td>
                     <td className="py-4 px-6 text-xs text-muted whitespace-nowrap">
@@ -170,7 +190,7 @@ export default function CareerApplicationsPage() {
                     </td>
                     <td className="py-4 px-6 text-right space-x-1 whitespace-nowrap">
                       <button 
-                        onClick={() => setActiveApp(app)}
+                        onClick={() => { setDownloadError(''); setActiveApp(app); }}
                         className="p-2 text-muted hover:text-foreground hover:bg-background rounded-lg transition-colors"
                         title="View Full Application"
                       >
@@ -242,16 +262,19 @@ export default function CareerApplicationsPage() {
                   Submitted: {new Date(activeApp.createdAt).toLocaleString()}
                 </span>
                 {activeApp.resumeUrl && (
-                  <a 
-                    href={activeApp.resumeUrl} 
-                    target="_blank" 
-                    rel="noreferrer" 
-                    className="flex items-center gap-1 text-accent font-medium hover:underline"
-                  >
-                    <FileText size={14} />
-                    View CV Link
-                  </a>
+                  /^https?:\/\//i.test(activeApp.resumeUrl) ? (
+                    <a href={activeApp.resumeUrl} target="_blank" rel="noreferrer"
+                      className="flex items-center gap-1 text-accent font-medium hover:underline">
+                      <FileText size={16} /> Open portfolio
+                    </a>
+                  ) : /^(private-resume:|\/uploads\/resume-)/.test(activeApp.resumeUrl) ? (
+                    <button type="button" onClick={() => downloadResume(activeApp.id)}
+                      className="flex items-center gap-1 text-accent font-medium hover:underline">
+                      <FileText size={16} /> Download résumé
+                    </button>
+                  ) : <span>{activeApp.resumeUrl}</span>
                 )}
+                {downloadError && <span role="alert" className="text-destructive">{downloadError}</span>}
               </div>
 
               <div className="mt-4 pt-4 border-t border-border">

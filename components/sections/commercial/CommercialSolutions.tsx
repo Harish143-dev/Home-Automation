@@ -78,7 +78,6 @@ function AccordionItem({
   isOpen: boolean;
   onToggle: () => void
 }) {
-  const contentRef = useRef<HTMLDivElement>(null);
 
   return (
     <div className="border-b border-border w-full">
@@ -100,16 +99,11 @@ function AccordionItem({
         </div>
       </button>
 
-      <div
-        ref={contentRef}
-        className="overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.19,1,0.22,1)]"
-        style={{
-          maxHeight: isOpen ? (contentRef.current?.scrollHeight ?? 1000) + "px" : "0px",
-          opacity: isOpen ? 1 : 0
-        }}
-      >
+      <div className={`grid transition-[grid-template-rows,opacity] duration-500 ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+        <div className="min-h-0 overflow-hidden" inert={!isOpen}>
         <div className="pb-8 text-muted font-light leading-relaxed">
           {children}
+        </div>
         </div>
       </div>
     </div>

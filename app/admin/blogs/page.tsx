@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { fetchWithAuth } from '../api';
 import { 
   PenTool, 
@@ -67,11 +67,7 @@ export default function BlogsPage() {
   const [modalError, setModalError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    fetchBlogs();
-  }, []);
-
-  const fetchBlogs = async () => {
+  const fetchBlogs = useCallback(async () => {
     try {
       const response = await fetchWithAuth('/blogs');
       const data = await response.json();
@@ -83,7 +79,12 @@ export default function BlogsPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const load = window.setTimeout(() => void fetchBlogs(), 0);
+    return () => window.clearTimeout(load);
+  }, [fetchBlogs]);
 
   const openCreateModal = () => {
     setEditingBlog(null);

@@ -6,43 +6,43 @@ const REAL_PROJECTS = [
   {
     "title": "Anubhav Jain Farmhouse, New Delhi",
     "description": "This residence is integrated by Atpl. Featuring lighting, Hvac, and automated shading control and custom-engraved backlit keypads and thermostats. All systems are integrated through an app, enabling room-by-room management remotely.",
-    "imageUrl": "/images/projects/residential/anubhav-jain-farmhouse/1.jpg",
+    "imageUrl": "/images/projects/residential/farmhouse-delhi-2/1.jpg",
     "type": "Residential"
   },
   {
     "title": "Anuj Garg Residence, Delhi Ncr",
     "description": "This residence is integrated by Atpl. Featuring lighting, Hvac, and automated shading control and custom-engraved backlit keypads and thermostats. All systems are integrated through an app, enabling room-by-room management remotely.",
-    "imageUrl": "/images/projects/residential/anuj-garg-residence/1.webp",
+    "imageUrl": "/images/projects/residential/private-residence-delhi/1.webp",
     "type": "Residential"
   },
   {
     "title": "Aranyak Farmhouse, Delhi Ncr",
     "description": "Atpl integrated lighting control using Lutron HomeWorks Qs, Qs Link Power Supply, Adaptive Power Module, double column polymer-finish pre-engraved button keypads, Sonance ceiling speakers, Rusound audio streamer, channel amplifier,",
-    "imageUrl": "/images/projects/residential/aranyak-farmhouse/1.jpg",
+    "imageUrl": "/images/projects/residential/farmhouse-delhi-ncr/1.jpg",
     "type": "Residential"
   },
   {
     "title": "Bhartiya Residence, Bengaluru",
     "description": "Integrated whole-home automation featuring Lutron motorized drapery, architectural scene recall, and multi-zone entertainment systems.",
-    "imageUrl": "/images/projects/residential/bhartiya-residence/1.jpg",
+    "imageUrl": "/images/projects/residential/private-residence-delhi-3/1.jpg",
     "type": "Residential"
   },
   {
     "title": "Bkt Farms, Delhi Ncr",
     "description": "The Bkt Farm project brings together lighting controls, motorized shades, chiller-based Hvac control, and electronic access through E-Key locks.Designed and integrated as a complete automation system, the project required detailed planning and coordination with consultants, architects, and contractors to address the requirements of a large-scale residence.",
-    "imageUrl": "/images/projects/residential/bkt-farms/1.jpg",
+    "imageUrl": "/images/projects/residential/farmhouse-delhi/1.jpg",
     "type": "Residential"
   },
   {
     "title": "Dixit-Nene Residence, Mumbai",
     "description": "Lighting controls, motorised shades, backlit custom engraved keypads, temperature and air control systems, voice control and audio-video app integration by Atpl.",
-    "imageUrl": "/images/projects/residential/dixit-nene/1.jpg",
+    "imageUrl": "/images/projects/residential/apartment-mumbai/1.jpg",
     "type": "Residential"
   },
   {
     "title": "Indiabulls Blu Residence, Mumbai",
     "description": "Sea-facing luxury tower residence with circadian scene presets, automated draperies, and integrated smart entertainment.",
-    "imageUrl": "/images/projects/residential/indiabulls-mumbai-residence/1.webp",
+    "imageUrl": "/images/projects/residential/apartment-mumbai-2/1.webp",
     "type": "Residential"
   },
   {
@@ -54,19 +54,19 @@ const REAL_PROJECTS = [
   {
     "title": "Nakul Bhatia Residence, New Delhi",
     "description": "Lighting controls, motorised shades, backlit custom engraved keypads",
-    "imageUrl": "/images/projects/residential/nakul-bhatia/1.jpg",
+    "imageUrl": "/images/projects/residential/private-residence-delhi-4/1.jpg",
     "type": "Residential"
   },
   {
     "title": "Sanjeet Bhasin Residence, New Delhi",
     "description": "The installation included lighting Control Palladiom thermostats, Alisse keypads, Hvac control, Wi-Fi, biometric access from eKey, a Denon soundbar, Tcs video door phone, customized switch plates with matching accessories, Sonance visible speakers,and complete audio integration",
-    "imageUrl": "/images/projects/residential/sanjeet-bhasin/1.jpg",
+    "imageUrl": "/images/projects/residential/private-residence-delhi-2/1.jpg",
     "type": "Residential"
   },
   {
     "title": "Sournika Villa, Delhi Ncr",
     "description": "Lighting controls, motorised shades, backlit custom engraved keypads,",
-    "imageUrl": "/images/projects/residential/sournika-villa/1.jpg",
+    "imageUrl": "/images/projects/residential/villa-delhi-ncr/1.jpg",
     "type": "Residential"
   },
   {
@@ -78,7 +78,7 @@ const REAL_PROJECTS = [
   {
     "title": "Vishal Udani Residence, Bengaluru",
     "description": "Seamless multi-room high-resolution audio distribution, customized tactile keypad interfaces, and intelligent climate automation.",
-    "imageUrl": "/images/projects/residential/vishal-udani/1.jpg",
+    "imageUrl": "/images/projects/residential/private-residence-mumbai/1.jpg",
     "type": "Residential"
   },
   {
@@ -861,7 +861,7 @@ async function main() {
   console.log('Clearing existing projects...');
   await prisma.project.deleteMany();
 
-  console.log(Seeding  verified projects...);
+  console.log(`Seeding ${REAL_PROJECTS.length} verified projects...`);
   for (const project of REAL_PROJECTS) {
     await prisma.project.create({
       data: project,
@@ -877,5 +877,5 @@ main()
     process.exit(1);
   })
   .finally(async () => {
-    await prisma.();
+    await prisma.$disconnect();
   });

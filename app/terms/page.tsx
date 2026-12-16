@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Terms and Conditions | AT Smart Living',
+  title: 'Terms and Conditions',
   description: 'Terms and conditions for AT Smart Living services and products.',
 };
 

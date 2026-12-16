@@ -1,164 +1,21 @@
-# AT Smart Living — Home Automation Website
+# AT Smart Living
 
-A premium, motion-led marketing website for **AT Smart Living / Anusha Technovision**, showcasing intelligent automation experiences for luxury homes and smart spaces.
+Next.js marketing website for Anusha Technovision, with an Express API and a PostgreSQL database for inquiries, careers and content management. The committed project catalog and four original articles render independently of the database.
 
-**Live site:** https://home-automation-gules.vercel.app/
+## Local development
 
-> No repository-hosted screenshot was identified during the documentation review. Visit the live site for the current visual experience.
+Run `npm ci` at the repository root, then run `npm ci` in `backend`. Copy `backend/.env.example` to `backend/.env`, set `NODE_ENV=development`, and supply the connection string for your PostgreSQL instance. From `backend`, run `npx prisma generate`, `npx prisma migrate deploy`, then `npm run dev`. From the repository root, run `npm run dev` and open `http://localhost:3000`.
 
-## What this project is
+The Next.js server forwards browser requests under `/api` to `http://127.0.0.1:5000/api` during development. Set `INTERNAL_API_URL` in the frontend environment if the backend listens elsewhere. Check `/api/health/` through the frontend to verify the route and database connection. `ADMIN_EMAIL` and `ADMIN_PASSWORD` on the backend optionally initialize an admin account.
 
-This repository contains the front-end website for AT Smart Living’s automation offering. It presents the company’s services, verticals, project story, process, experience centres, and contact-oriented calls to action through a visual, scroll-driven interface.
+## Production
 
-The site covers:
+The frontend uses the Next.js standalone server. Run `npm run build` and use the Dockerfile or a Next.js-compatible host such as Vercel. On Vercel, set `INTERNAL_API_URL` to the publicly reachable HTTPS base URL of the Express service, including `/api`, and set `NEXT_PUBLIC_SITE_URL` to the public frontend origin. The frontend uses that origin for canonical links, robots.txt, and the sitemap.
 
-- Residential spaces
-- Commercial spaces
-- Hospitality spaces
-- Multi-dwelling-unit (MDU) automation
+For the full stack, follow [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md). Express needs PostgreSQL, a strong `JWT_SECRET`, and persistent storage for its uploads and private résumés. Serve the database privately. If Express is behind Nginx, use the trusted proxy hop count for your deployment. Set the backend SMTP variables to enable inquiry and career notifications.
 
-This is a marketing website, not a device-control application. The inspected source does not evidence direct device APIs, hardware provisioning, authentication flows, or integrations with automation platforms.
+The frontend-only preview can show the included articles and projects while the API is unavailable. Forms and admin features require a reachable backend. Form submissions against an unavailable API show a retryable error. `NEXT_PUBLIC_GA_ID` optionally enables Google Analytics and records conversion events after accepted submissions.
 
-## Highlights
+## Verification
 
-- Cinematic home-page introduction and scroll-driven hero experience
-- Responsive pages for residential, commercial, hospitality, MDU automation, careers, and experience-centre content
-- Shared navigation, fullscreen menu, smooth scrolling, and footer
-- Animated service, process, projects, awards, testimonials, and CTA sections
-- Reduced-motion-aware animation patterns
-- Static-export-ready deployment configuration for Vercel-compatible hosting
-
-## Technology
-
-| Area | Tools |
-| --- | --- |
-| Framework | Next.js 16.2.3 with App Router |
-| UI | React 19.2.4 |
-| Language | TypeScript |
-| Styling | Tailwind CSS 4, CSS variables, `tw-animate-css` |
-| Animation | GSAP, `@gsap/react`, Lenis |
-| UI primitives | shadcn, Base UI, CVA, Lucide React |
-| Deployment model | Next.js static export |
-
-See the exact dependency list in [`package.json`](./package.json).
-
-## Project structure
-
-```text
-app/                    # Next.js routes and root layout
-components/
-  layout/               # Navigation, fullscreen menu, footer, smooth scroll provider
-    sections/             # Home and route-specific page sections
-      ui/                   # Reusable UI primitives
-      hooks/                  # Breakpoint and reduced-motion hooks
-      lib/                    # Animation config, GSAP setup, utilities, scroll refresh logic
-      assets/                 # Project imagery imported by source
-      public/                 # Logos, images, and hero-frame assets
-      scripts/                # Utility scripts
-      styles/                 # Global CSS and design tokens
-      ```
-
-      The home page is assembled in [`app/page.tsx`](./app/page.tsx). The root layout provides shared navigation, the smooth-scroll wrapper, and footer in [`app/layout.tsx`](./app/layout.tsx).
-
-      ## Local development
-
-      ### Prerequisites
-
-      - Node.js and npm
-      - A local clone of this repository
-
-      ### Install and run
-
-      ```bash
-      git clone https://github.com/Harish143-dev/Home-Automation.git
-      cd Home-Automation
-      npm ci
-      npm run dev
-      ```
-
-      Open [http://localhost:3000](http://localhost:3000).
-
-      If you are actively changing dependencies and do not want to use the lockfile-based install, use:
-
-      ```bash
-      npm install
-      ```
-
-      ### Available scripts
-
-      ```bash
-      npm run dev      # Start the Next.js development server
-      npm run build    # Create the static production export
-      npm run lint     # Run ESLint
-      npm run start    # Run the package's configured Next.js start command
-      ```
-
-      ## Environment variables
-
-      No required environment variables are documented in the inspected project configuration or documentation.
-
-      Before adding environment-dependent features, document them in an `.env.example` file and expose browser-safe values only with the appropriate `NEXT_PUBLIC_` prefix. Do not commit secrets.
-
-      ## Build and deployment
-
-      The project uses static export:
-
-      ```ts
-      output: "export"
-      ```
-
-      Running `npm run build` creates static output suitable for a static hosting provider. The configuration enables trailing-slash URLs and disables Next.js image optimization to support the static-export deployment model.
-
-      The current live deployment is available at https://home-automation-gules.vercel.app/.
-
-      ## Implementation notes
-
-      ### Animation system
-
-      - GSAP handles scroll-triggered animation and text/image reveals.
-      - Lenis provides smooth scrolling and is synchronized with the GSAP ticker.
-      - Shared animation timing, easing, stagger, and scroll values are centralized in `lib/animation.config.ts`.
-      - ScrollTrigger refreshes are scheduled after animated layouts settle.
-      - Animated components are intended to respect `prefers-reduced-motion`.
-
-      ### Responsive behaviour
-
-      The project includes custom hooks for breakpoint detection and reduced-motion preferences. Desktop experiences can use pinned, scroll-driven sections; mobile and reduced-motion users receive simpler/static fallbacks where implemented.
-
-      ## Verification
-
-      The repository does not currently evidence an automated unit, integration, end-to-end, or visual test runner. Before deployment, run:
-
-      ```bash
-      npm run lint
-      npm run build
-      ```
-
-      Then manually verify the primary routes:
-
-      - `/`
-      - `/residential/`
-      - `/commercial/`
-      - `/hospitality/`
-      - `/mdu-automation/`
-      - `/careers/`
-      - `/experience-center/`
-
-      Also check desktop/mobile layouts, hero and scroll behavior, navigation, CTA destinations, reduced-motion behavior, and static-export output.
-
-      ## Current status
-
-      The project is deployed and its primary public routes were reachable during a review on 24 August 2026. The internal project documentation describes the core marketing pages as implemented, while the careers page is noted there as in progress; review current route content before treating every page as final.
-
-      ## Contributing
-
-      1. Create a branch for your work.
-      2. Follow the rules in [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md).
-      3. Keep animation values in the shared configuration where possible.
-      4. Respect reduced-motion and responsive fallbacks when adding animation.
-      5. Run linting and a production build before opening a pull request.
-
-      ## License
-
-      No license file was identified during review. All rights are reserved unless the repository owner adds a license.
-      
+Run `npm run lint`, `npm run build`, and `npm --prefix backend run build`. With a test database, verify public content, inquiries, newsletter signup, brochure downloads, job applications, and authenticated résumé downloads.

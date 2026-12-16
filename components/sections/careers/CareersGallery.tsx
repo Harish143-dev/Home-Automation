@@ -16,12 +16,12 @@ if (typeof window !== "undefined") {
 
 const GALLERY_IMAGES = [
   {
-    src: "/images/projects/residential/bhartiya-residence/1.jpg",
+    src: "/images/projects/residential/private-residence-delhi-3/1.jpg",
     alt: "Team meetings and collaborative planning",
     className: "col-span-1 md:col-span-2 row-span-2 aspect-[4/3] md:aspect-auto",
   },
   {
-    src: "/images/projects/residential/aranyak-farmhouse/1.jpg",
+    src: "/images/projects/residential/farmhouse-delhi-ncr/1.jpg",
     alt: "Project execution and engineering",
     className: "col-span-1 aspect-square",
   },

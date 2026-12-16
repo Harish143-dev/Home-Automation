@@ -48,21 +48,6 @@ Inquiry Type: ${leadData.inquiryType || 'General'}
 
 Message:
 ${leadData.message}`,
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; line-height: 1.6; color: #333;">
-          <h2 style="color: #8c1817; border-bottom: 2px solid #8c1817; padding-bottom: 8px;">New Customer Inquiry</h2>
-          <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
-            <tr><td style="padding: 8px; font-weight: bold; width: 140px;">Inquiry Type:</td><td style="padding: 8px;">${leadData.inquiryType || 'General'}</td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Name:</td><td style="padding: 8px;">${leadData.name}</td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Email:</td><td style="padding: 8px;"><a href="mailto:${leadData.email}">${leadData.email}</a></td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Phone:</td><td style="padding: 8px;">${leadData.phone || 'N/A'}</td></tr>
-          </table>
-          <div style="margin-top: 20px; background: #f9f9f9; padding: 15px; border-left: 4px solid #8c1817;">
-            <strong style="display: block; margin-bottom: 8px;">Message:</strong>
-            <p style="white-space: pre-wrap; margin: 0;">${leadData.message}</p>
-          </div>
-        </div>
-      `,
     });
 
     console.log('[EmailService] Notification sent:', info.messageId);
@@ -102,24 +87,6 @@ Resume: ${appData.resumeUrl || 'N/A'}
 
 Message:
 ${appData.message || 'N/A'}`,
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; line-height: 1.6; color: #333;">
-          <h2 style="color: #8c1817; border-bottom: 2px solid #8c1817; padding-bottom: 8px;">New Career Application</h2>
-          <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
-            <tr><td style="padding: 8px; font-weight: bold; width: 140px;">Position:</td><td style="padding: 8px;">${appData.position}</td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Experience:</td><td style="padding: 8px;">${appData.experience}</td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Candidate:</td><td style="padding: 8px;">${appData.name}</td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Email:</td><td style="padding: 8px;"><a href="mailto:${appData.email}">${appData.email}</a></td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Phone:</td><td style="padding: 8px;">${appData.phone || 'N/A'}</td></tr>
-            ${appData.resumeUrl ? `<tr><td style="padding: 8px; font-weight: bold;">Resume Link:</td><td style="padding: 8px;"><a href="${appData.resumeUrl}">View Resume</a></td></tr>` : ''}
-          </table>
-          ${appData.message ? `
-          <div style="margin-top: 20px; background: #f9f9f9; padding: 15px; border-left: 4px solid #8c1817;">
-            <strong style="display: block; margin-bottom: 8px;">Cover Note:</strong>
-            <p style="white-space: pre-wrap; margin: 0;">${appData.message}</p>
-          </div>` : ''}
-        </div>
-      `,
     });
 
     console.log('[EmailService] Career notification sent:', info.messageId);

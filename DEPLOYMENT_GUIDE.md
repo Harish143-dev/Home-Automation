@@ -95,6 +95,7 @@ JWT_SECRET=YOUR_64_CHAR_RANDOM_SECRET_KEY_HERE
 # Domain Configuration
 DOMAIN_NAME=yourdomain.com
 NEXT_PUBLIC_API_URL=/api
+NEXT_PUBLIC_SITE_URL=https://yourdomain.com
 CORS_ORIGIN=*
 
 # SMTP (For instant lead notifications to your email)

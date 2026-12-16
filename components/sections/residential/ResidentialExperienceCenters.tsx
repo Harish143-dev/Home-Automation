@@ -1,5 +1,6 @@
 "use client";
 
+import { DELHI_EXPERIENCE_CENTRE_ADDRESS, DELHI_EXPERIENCE_CENTRE_DIRECTIONS } from "@/lib/contactDetails";
 import React, { useRef, useState } from "react";
 import Image from "next/image";
 import { gsap, ScrollTrigger, useGSAP } from "../../../lib/gsapSetup";
@@ -15,9 +16,9 @@ const CENTERS_DATA = [
     id: "delhi",
     city: "Delhi",
     title: "Delhi Experience Centre",
-    address: "Lower Ground Floor, D20, Block D, Jangpura, New Delhi, Delhi 110014\n91-11-24324113\n91-11-45643992\n91-11-24324115",
+    address: `${DELHI_EXPERIENCE_CENTRE_ADDRESS}\n91-11-24324113\n91-11-45643992\n91-11-24324115`,
     imageSrc: delhiImg.src,
-    mapLink: "https://www.google.com/maps?rlz=1C5CHFA_enIN1106IN1107&gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIHCAEQIRigATIHCAIQIRigATIHCAMQIRiPAtIBCDcyNzFqMGo3qAIAsAIA&um=1&ie=UTF-8&fb=1&gl=in&sa=X&geocode=KU_nozEp4ww5MbDKaEKKBAAd&daddr=Lower+Ground+Floor,+D20,+Block+D,+Jangpura,+New+Delhi,+Delhi+110014"
+    mapLink: DELHI_EXPERIENCE_CENTRE_DIRECTIONS
   },
   {
     id: "mumbai",

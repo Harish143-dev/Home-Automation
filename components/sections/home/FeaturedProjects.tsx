@@ -24,11 +24,11 @@ interface Project {
 const PROJECTS: Project[] = [
   {
     id: 'p1',
-    name: 'Anuj Garg Residence',
+    name: 'Private Residence, Delhi',
     category: 'Private Residence',
     usps: ['Lighting Automation', 'AV Integration'],
     description: 'Delivered a fully integrated automation system for 5,000 sq. ft. in South Delhi.',
-    image: '/images/projects/residential/anuj-garg-residence/1.webp'
+    image: '/images/projects/residential/private-residence-delhi/1.webp'
   },
   {
     id: 'p2',

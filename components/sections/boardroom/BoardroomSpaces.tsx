@@ -29,7 +29,7 @@ const SPACES = [
     id: "training",
     title: "Training & Workshops",
     description: "Engage teams with interactive displays, wireless presentations, and session recording capabilities.",
-    image: "/images/projects/residential/vishal-udani/1.jpg",
+    image: "/images/projects/residential/private-residence-mumbai/1.jpg",
   }
 ];
 

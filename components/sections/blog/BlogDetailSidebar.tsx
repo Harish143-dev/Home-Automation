@@ -1,48 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Search, ChevronDown } from "lucide-react";
 import NextImage from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { getApiBaseUrl } from "@/lib/api";
-import { BlogItem, transformBackendBlog } from "@/lib/blogUtils";
+import type { BlogItem } from "@/lib/blogUtils";
 
 interface BlogDetailSidebarProps {
-  currentPostId?: string;
+  posts: BlogItem[];
+  currentSlug: string;
 }
 
-export default function BlogDetailSidebar({ currentPostId }: BlogDetailSidebarProps) {
+export default function BlogDetailSidebar({ posts, currentSlug }: BlogDetailSidebarProps) {
   const router = useRouter();
-  const [blogs, setBlogs] = useState<BlogItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-
-  useEffect(() => {
-    let isMounted = true;
-    fetch(`${getApiBaseUrl()}/blogs`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (!isMounted) return;
-        if (data.success && Array.isArray(data.data)) {
-          setBlogs(data.data.map(transformBackendBlog));
-        }
-      })
-      .catch((err) => {
-        console.error("Failed to load sidebar blogs", err);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  const otherBlogs = blogs.filter((b) => b.id !== currentPostId);
+  const otherBlogs = posts.filter((post) => post.slug !== currentSlug);
   const featuredBlogs = otherBlogs.slice(0, 2);
   const recentBlogs = otherBlogs.slice(2, 5);
 
   const categories = [
     "All Categories",
-    ...Array.from(new Set(blogs.map((b) => b.category).filter(Boolean))),
+    ...Array.from(new Set(posts.map((b) => b.category).filter(Boolean))),
   ];
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -61,6 +40,7 @@ export default function BlogDetailSidebar({ currentPostId }: BlogDetailSidebarPr
           <input
             type="text"
             placeholder="Keywords..."
+            aria-label="Search articles"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-background border border-border rounded-lg pl-4 pr-10 py-3 text-sm font-light text-foreground focus:outline-none focus:border-accent/50 transition-colors shadow-sm"
@@ -79,7 +59,7 @@ export default function BlogDetailSidebar({ currentPostId }: BlogDetailSidebarPr
           </h4>
           <div className="relative">
             <select
-              onChange={(e) => {
+              aria-label="Article category"              onChange={(e) => {
                 if (e.target.value !== "All Categories") {
                   router.push(`/blog?category=${encodeURIComponent(e.target.value)}`);
                 } else {

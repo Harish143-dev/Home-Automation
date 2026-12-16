@@ -1,66 +1,36 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
-import { getApiBaseUrl } from "@/lib/api";
-import { BlogItem, transformBackendBlog, slugify } from "@/lib/blogUtils";
+import { builtInPosts, getPublishedPosts } from "@/lib/publishedBlogs";
 import BlogDetailHeader from "@/components/sections/blog/BlogDetailHeader";
 import BlogDetailContent from "@/components/sections/blog/BlogDetailContent";
 import BlogDetailSidebar from "@/components/sections/blog/BlogDetailSidebar";
 
-export const dynamicParams = true;
+export const dynamic = "force-dynamic";
 
-async function getPost(slug: string): Promise<BlogItem | null> {
-  try {
-    const res = await fetch(`${getApiBaseUrl()}/blogs`, { cache: "no-store" });
-    const data = await res.json();
-    if (data.success && Array.isArray(data.data)) {
-      const dbMatch = data.data.find(
-        (b: any) =>
-          String(b.id) === slug ||
-          slugify(b.title) === slug ||
-          b.title.toLowerCase() === decodeURIComponent(slug).toLowerCase()
-      );
+async function getPost(slug: string) {
+  const builtIn = builtInPosts.find((post) => post.slug === slug);
+  if (builtIn) return { post: builtIn, posts: builtInPosts };
 
-      if (dbMatch) {
-        return transformBackendBlog(dbMatch);
-      }
-    }
-  } catch (err) {
-    console.error("Failed to fetch blog post from backend", err);
-  }
-
-  return null;
-}
-
-export async function generateStaticParams() {
-  try {
-    const res = await fetch(`${getApiBaseUrl()}/blogs`, { cache: "no-store" });
-    const data = await res.json();
-    if (data.success && Array.isArray(data.data)) {
-      return data.data.map((b: any) => ({
-        slug: slugify(b.title) || String(b.id),
-      }));
-    }
-  } catch (err) {
-    console.error("Failed to generate static params for blogs", err);
-  }
-  return [];
+  const posts = await getPublishedPosts();
+  return { post: posts.find((post) => post.slug === slug || post.id === slug), posts };
 }
 
 export async function generateMetadata(
   props: { params: Promise<{ slug: string }> }
 ): Promise<Metadata> {
   const params = await props.params;
-  const post = await getPost(params.slug);
+  const { post } = await getPost(params.slug);
 
   if (!post) {
     return {
-      title: "Post Not Found | AT Smart Living",
+      title: "Post Not Found",
     };
   }
 
   return {
-    title: `${post.title} | Blog | AT Smart Living`,
+    title: post.title,
     description: post.excerpt,
+    alternates: { canonical: `/blog/${post.slug}/` },
   };
 }
 
@@ -68,7 +38,7 @@ export default async function BlogPostPage(
   props: { params: Promise<{ slug: string }> }
 ) {
   const params = await props.params;
-  const post = await getPost(params.slug);
+  const { post, posts } = await getPost(params.slug);
 
   if (!post) {
     notFound();
@@ -84,7 +54,7 @@ export default async function BlogPostPage(
         </div>
 
         {/* Sidebar Column (Right) */}
-        <BlogDetailSidebar currentPostId={post.id} />
+        <BlogDetailSidebar posts={posts} currentSlug={post.slug} />
       </div>
     </main>
   );

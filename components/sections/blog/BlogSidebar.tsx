@@ -1,38 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Share2, Link as LinkIcon, Mail } from "lucide-react";
+import { ShareButtons } from "@/components/ui/share-buttons";
 import NextImage from "next/image";
 import Link from "next/link";
-import { getApiBaseUrl } from "@/lib/api";
-import { BlogItem, transformBackendBlog } from "@/lib/blogUtils";
+import type { BlogItem } from "@/lib/blogUtils";
 
-export default function BlogSidebar() {
-  const [blogs, setBlogs] = useState<BlogItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    let isMounted = true;
-    fetch(`${getApiBaseUrl()}/blogs`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (!isMounted) return;
-        if (data.success && Array.isArray(data.data)) {
-          setBlogs(data.data.map(transformBackendBlog));
-        }
-      })
-      .catch((err) => {
-        console.error("Failed to load sidebar blogs:", err);
-      })
-      .finally(() => {
-        if (isMounted) setIsLoading(false);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
+export default function BlogSidebar({ blogs }: { blogs: BlogItem[] }) {
   const featuredBlogs = blogs.slice(0, 2);
   const latestArticles = blogs.slice(2, 6);
 
@@ -41,21 +14,7 @@ export default function BlogSidebar() {
       {/* Social Sharing Icons */}
       <div className="bg-transparent border border-border/60 rounded-xl p-6">
         <h3 className="text-foreground mb-4 flex items-center gap-2">Share</h3>
-        <div className="flex items-center gap-3">
-          {[
-            { icon: LinkIcon, href: "#" },
-            { icon: Mail, href: "#" },
-            { icon: Share2, href: "#" },
-          ].map((social, idx) => (
-            <Link
-              key={idx}
-              href={social.href}
-              className="w-10 h-10 rounded-full border border-border bg-background shadow-sm flex items-center justify-center text-muted-foreground hover:text-accent hover:border-accent hover:bg-accent/5 transition-all duration-300"
-            >
-              <social.icon className="w-4 h-4" />
-            </Link>
-          ))}
-        </div>
+        <ShareButtons />
       </div>
 
       {/* Featured Blogs */}

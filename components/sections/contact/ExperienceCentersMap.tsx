@@ -4,6 +4,7 @@ import React, { useRef, useState, useEffect } from "react";
 import { gsap, useGSAP } from "../../../lib/gsapSetup";
 import { useReducedMotion } from "../../../hooks/useReducedMotion";
 import { ArrowUpRight, MapPin, Phone, Navigation } from "lucide-react";
+import { DELHI_EXPERIENCE_CENTRE_ADDRESS, DELHI_EXPERIENCE_CENTRE_DIRECTIONS } from "@/lib/contactDetails";
 
 const LOCATIONS = [
   {
@@ -11,9 +12,9 @@ const LOCATIONS = [
     index: "01",
     city: "New Delhi",
     title: "Delhi Experience Centre",
-    address: "Lower Ground Floor, D20, Block D, Jangpura, New Delhi, Delhi 110014",
+    address: DELHI_EXPERIENCE_CENTRE_ADDRESS,
     phones: ["+91-11-24324113", "+91-11-45643992", "+91-11-24324115"],
-    mapUrl: "https://www.google.com/maps?daddr=Lower+Ground+Floor,+D20,+Block+D,+Jangpura,+New+Delhi,+Delhi+110014"
+    mapUrl: DELHI_EXPERIENCE_CENTRE_DIRECTIONS
   },
   {
     id: "mumbai",

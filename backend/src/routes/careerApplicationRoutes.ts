@@ -1,10 +1,9 @@
 import { Router } from 'express';
-import { createCareerApplication, getCareerApplications, deleteCareerApplication } from '../controllers/careerApplicationController';
+import { createCareerApplication, getCareerApplications, deleteCareerApplication, downloadResume } from '../controllers/careerApplicationController';
 import { authenticateAdmin } from '../middleware/auth';
-import { validateBody, validateIdParam } from '../middleware/validate';
-import { careerApplicationSchema } from '../schemas';
+import { validateIdParam } from '../middleware/validate';
 import rateLimit from 'express-rate-limit';
-import { upload } from '../middleware/upload';
+import multer from 'multer';
 
 const careerLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -15,9 +14,14 @@ const careerLimiter = rateLimit({
 });
 
 const router = Router();
+const resumeUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 4 * 1024 * 1024, files: 1, fields: 8, fieldSize: 16_384 },
+});
 
-router.post('/', careerLimiter, upload.single('resume'), createCareerApplication);
+router.post('/', careerLimiter, resumeUpload.single('resume'), createCareerApplication);
 router.get('/', authenticateAdmin, getCareerApplications);
+router.get('/:id/resume', authenticateAdmin, validateIdParam, downloadResume);
 router.delete('/:id', authenticateAdmin, validateIdParam, deleteCareerApplication);
 
 export default router;

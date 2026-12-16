@@ -1,12 +1,15 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { getApiBaseUrl } from "@/lib/api";
+import { getBackendUrl } from "@/lib/backend";
 import { cn, stripHtml } from "@/lib/utils";
-import { PROJECTS_DATA } from "@/lib/projectsData";
+import { getProjectBySlug, getProjectImages, PROJECTS_DATA, slugifyProjectTitle } from "@/lib/projectsData";
+import residentialProjectNames from "@/backend/src/config/residentialProjectNames.cjs";
 
+const { getFormerResidentialProjectName, getPublicProjectRecord } = residentialProjectNames;
 
+export const dynamic = "force-dynamic";
 export const dynamicParams = true;
 
 interface ProjectItem {
@@ -25,9 +28,7 @@ const STATIC_PROJECTS: ProjectItem[] = [
     category: "Residential Architecture",
     year: "2024",
     description: "A complete integration of synchronized motorized shades, backlit custom-engraved keypads, zone climate logic, and full audio-video app orchestration.",
-    images: [
-      "/images/projects/residential/dixit-nene/1.jpg"
-    ]
+    images: getProjectBySlug("apartment-mumbai")?.images.slice(0, 1) ?? []
   },
   {
     id: "villa-delhi",
@@ -35,9 +36,7 @@ const STATIC_PROJECTS: ProjectItem[] = [
     category: "Luxury Estate",
     year: "2023",
     description: "A four-storey architectural masterwork in Shanti Niketan designed by Morphogenesis, powered by an enterprise-grade automation backbone.",
-    images: [
-      "/images/projects/residential/villa-delhi/1.jpg"
-    ]
+    images: getProjectBySlug("shanti-niketan-villa-delhi")?.images.slice(0, 1) ?? []
   },
   {
     id: "farmhouse-delhi",
@@ -45,38 +44,39 @@ const STATIC_PROJECTS: ProjectItem[] = [
     category: "Architectural Farmhouse",
     year: "2024",
     description: "Advanced architectural lighting controls, chiller-based HVAC integration, and secure electronic access control systems.",
-    images: [
-      "/images/projects/residential/bkt-farms/1.jpg"
-    ]
-  },
+    images: getProjectBySlug("farmhouse-delhi")?.images.slice(0, 1) ?? []
+  }
 ];
 
-function slugify(text: string) {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-}
-
 async function getProject(slug: string): Promise<ProjectItem | null> {
-  const normalizedSlug = slug.toLowerCase();
+  const normalizedSlug = getFormerResidentialProjectName(slug)?.slug ?? slug.toLowerCase();
+  const masterMatch = getProjectBySlug(normalizedSlug);
+  const staticMatch = STATIC_PROJECTS.find(
+    (p) => p.id === normalizedSlug || slugifyProjectTitle(p.title) === normalizedSlug
+  );
 
   // 1. Fetch from backend database
   try {
-    const res = await fetch(`${getApiBaseUrl()}/projects`, { cache: 'no-store' });
-    const data = await res.json();
-    if (data.success && Array.isArray(data.data)) {
-      const dbMatch = data.data.find(
+    const base = getBackendUrl();
+    const res = base && await fetch(new URL('projects', base), { cache: 'no-store', signal: AbortSignal.timeout(4000) });
+    const data = res?.ok ? await res.json() : null;
+    if (data?.success && Array.isArray(data.data)) {
+      const dbMatch = data.data.map(getPublicProjectRecord).find(
         (p: any) =>
           String(p.id) === normalizedSlug ||
           `db-project-${p.id}` === normalizedSlug ||
           `project-${p.id}` === normalizedSlug ||
-          slugify(p.title) === normalizedSlug
+          (p.slug || slugifyProjectTitle(p.title)) === normalizedSlug
       );
       if (dbMatch) {
-        const baseImg = dbMatch.imageUrl || "/images/projects/residential/anubhav-jain-farmhouse/1.jpg";
-        const img2 = baseImg.includes('/1.jpg') ? baseImg.replace('/1.jpg', '/2.jpg') : baseImg;
-        const img3 = baseImg.includes('/1.jpg') ? baseImg.replace('/1.jpg', '/3.jpg') : baseImg;
+        const catalogProject = masterMatch ?? getProjectBySlug(dbMatch.slug || slugifyProjectTitle(dbMatch.title));
+        const legacyProject = staticMatch ?? STATIC_PROJECTS.find((p) => p.id === slugifyProjectTitle(dbMatch.title));
+        const images = catalogProject
+          ? getProjectImages(catalogProject, dbMatch.imageUrl)
+          : legacyProject?.images ?? getProjectImages(undefined, dbMatch.imageUrl);
 
         let detectedCat = dbMatch.type ? `${dbMatch.type} Automation` : "Residential Automation";
-        const lower = `${baseImg} ${dbMatch.title}`.toLowerCase();
+        const lower = `${images[0] ?? ""} ${dbMatch.title}`.toLowerCase();
         if (lower.includes('hospitality')) detectedCat = "Hospitality Architecture";
         else if (lower.includes('commercial')) detectedCat = "Commercial Space";
         else if (lower.includes('restaurant')) detectedCat = "Dining & Hospitality";
@@ -87,21 +87,16 @@ async function getProject(slug: string): Promise<ProjectItem | null> {
           category: detectedCat,
           year: new Date(dbMatch.createdAt).getFullYear().toString(),
           description: dbMatch.description,
-          images: [baseImg, img2, img3]
+          images
         };
       }
     }
-  } catch (err) {
-    // API offline or static build
+  } catch {
+    // The committed portfolio is available when the API is offline.
   }
 
-  // 2. Check master projects catalog (142 verified projects)
-  const masterMatch = PROJECTS_DATA.find(
-    (p) =>
-      p.slug.toLowerCase() === normalizedSlug ||
-      p.id.toLowerCase() === normalizedSlug ||
-      slugify(p.title) === normalizedSlug
-  );
+  if (staticMatch) return staticMatch;
+
   if (masterMatch) {
     return {
       id: masterMatch.slug,
@@ -109,15 +104,9 @@ async function getProject(slug: string): Promise<ProjectItem | null> {
       category: `${masterMatch.category} Automation`,
       year: "2024",
       description: masterMatch.description,
-      images: masterMatch.images && masterMatch.images.length > 0 ? masterMatch.images : [masterMatch.image]
+      images: masterMatch.images
     };
   }
-
-  // 3. Check legacy static projects fallback
-  const staticMatch = STATIC_PROJECTS.find(
-    (p) => p.id.toLowerCase() === normalizedSlug || slugify(p.title) === normalizedSlug
-  );
-  if (staticMatch) return staticMatch;
 
   return null;
 }
@@ -148,6 +137,8 @@ export default async function ProjectDetailsPage(
   props: { params: Promise<{ slug: string }> }
 ) {
   const params = await props.params;
+  const formerName = getFormerResidentialProjectName(params.slug);
+  if (formerName) permanentRedirect(`/projects/${formerName.slug}/`);
   const project = await getProject(params.slug);
 
   if (!project) {
@@ -156,6 +147,7 @@ export default async function ProjectDetailsPage(
 
   const cleanExcerpt = stripHtml(project.description);
   const isRichHtml = project.description.includes("<");
+  const [featureImage, ...galleryImages] = project.images;
 
   return (
     <main className="relative min-h-screen bg-background text-foreground">
@@ -172,46 +164,42 @@ export default async function ProjectDetailsPage(
         </p>
       </section>
 
-      {/* Image Gallery */}
-      <section className="w-full px-4 sm:px-8 md:px-16 lg:px-24 pb-20 md:pb-24">
-        <div className="flex flex-col gap-8 md:gap-12 max-w-7xl mx-auto">
-          {/* Main Feature Image */}
-          {project.images[0] && (
+      {featureImage && (
+        <section aria-label="Project photos" className="w-full px-4 sm:px-8 md:px-16 lg:px-24 pb-20 md:pb-24">
+          <div className="flex flex-col gap-8 md:gap-12 max-w-7xl mx-auto">
             <div className="w-full aspect-video sm:aspect-21/9 relative rounded-2xl overflow-hidden bg-secondary shadow-lg">
-              <img 
-                src={project.images[0]} 
-                alt={`${project.title} Feature`} 
+              <img
+                src={featureImage}
+                alt={`${project.title} Feature`}
                 className="absolute inset-0 w-full h-full object-cover"
               />
             </div>
-          )}
-          
-          {/* Secondary Grid */}
-          {project.images.length > 1 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
-              {project.images.slice(1).map((img, idx) => {
-                const totalSecondary = project.images.length - 1;
-                const isOddLast = totalSecondary % 2 === 1 && idx === totalSecondary - 1;
-                return (
-                  <div
-                    key={idx}
-                    className={cn(
-                      "w-full relative rounded-xl overflow-hidden bg-secondary group shadow-sm hover:shadow-md transition-shadow",
-                      isOddLast ? "md:col-span-2 aspect-video sm:aspect-21/9" : "aspect-4/3"
-                    )}
-                  >
-                    <img
-                      src={img}
-                      alt={`${project.title} Detail ${idx + 1}`}
-                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </section>
+            {galleryImages.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+                {galleryImages.map((image, index) => {
+                  const isOddLast = galleryImages.length % 2 === 1 && index === galleryImages.length - 1;
+                  return (
+                    <div
+                      key={image}
+                      className={cn(
+                        "w-full relative rounded-xl overflow-hidden bg-secondary group shadow-sm hover:shadow-md transition-shadow",
+                        isOddLast ? "md:col-span-2 aspect-video sm:aspect-21/9" : "aspect-4/3"
+                      )}
+                    >
+                      <img
+                        src={image}
+                        alt={`${project.title} Detail ${index + 1}`}
+                        loading="lazy"
+                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Architectural Scope & Rich Content Section */}
       <section className="w-full px-6 sm:px-12 lg:px-24 pb-24 md:pb-32">

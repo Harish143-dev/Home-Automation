@@ -10,13 +10,13 @@ import { Button } from "@/components/ui/button";
 
 const PROJECTS = [
   {
-    id: "bkt-farm",
+    id: "farmhouse-delhi",
     client: "Farmhouse, Mumbai",
     location: "Mumbai",
     scope: "Comprehensive Lighting Automation",
     solutions: "Landscape Lighting, Zoned Lighting Control, Smart Keypads, Integration",
     outcome: "A sprawling luxury estate featuring seamless lighting control across expansive indoor and outdoor spaces, creating the perfect ambience at all times.",
-    image: "/images/projects/residential/bkt-farms/1.jpg"
+    image: "/images/projects/residential/farmhouse-delhi/1.jpg"
   },
   {
     id: "apartment-mumbai",
@@ -25,7 +25,7 @@ const PROJECTS = [
     scope: "Intelligent Lighting Automation",
     solutions: "Lighting Control, Motorized Shades, HVAC Control",
     outcome: "A thoughtfully curated living environment with effortless scene control, enhanced comfort, and intuitive automation.",
-    image: "/images/projects/residential/dixit-nene/1.jpg"
+    image: "/images/projects/residential/apartment-mumbai/1.jpg"
   },
   {
     id: "private-residence-delhi",
@@ -34,7 +34,7 @@ const PROJECTS = [
     scope: "Intelligent Lighting Automation",
     solutions: "Smart Lighting Control, Smart Keypads",
     outcome: "Personalized lighting scenes with intuitive one-touch control throughout the residence.",
-    image: "/images/projects/residential/sanjeet-bhasin/1.jpg"
+    image: "/images/projects/residential/private-residence-delhi-2/1.jpg"
   }
 ];
 

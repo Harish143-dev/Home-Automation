@@ -20,7 +20,7 @@ export const careerApplicationSchema = z.object({
   experience: z.string().min(1, 'Experience is required'),
   position: z.string().min(1, 'Position is required'),
   message: z.string().optional().nullable(),
-  resumeUrl: z.string().optional().nullable(),
+  resumeUrl: z.url({ protocol: /^https?$/ }).optional().nullable(),
 });
 
 export const projectSchema = z.object({

@@ -50,7 +50,7 @@ export function CurtainFeatures() {
 
           <div className="feature-img-container relative w-full aspect-[4/3] rounded-[2rem] overflow-hidden shadow-sm border border-black/5 bg-black/5">
             <NextImage
-              src="/images/projects/residential/indiabulls-mumbai-residence/2.webp"
+              src="/images/projects/residential/apartment-mumbai-2/2.webp"
               alt="Luxury master bedroom with motorized blackout curtains"
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
@@ -60,7 +60,7 @@ export function CurtainFeatures() {
 
           <div className="feature-img-container relative w-full aspect-[4/3] rounded-[2rem] overflow-hidden shadow-sm border border-black/5 bg-black/5">
             <NextImage
-              src="/images/projects/residential/anuj-garg-residence/2.webp"
+              src="/images/projects/residential/private-residence-delhi/2.webp"
               alt="Architectural residence with automated drapery framing panoramic windows"
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"

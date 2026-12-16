@@ -9,7 +9,8 @@ import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { EASE, DURATION, STAGGER } from "@/lib/animation.config";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, UploadCloud, CheckCircle2 } from "lucide-react";
-import { getApiBaseUrl } from "@/lib/api";
+import { trackConversion } from "@/lib/conversions";
+import { apiFetch } from "@/lib/api";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -32,60 +33,41 @@ export default function CareersApplicationForm() {
     // to reduce motion fatigue on this page.
   }, { scope: sectionRef, dependencies: [isReady, prefersReducedMotion] });
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      if (file.size > 10 * 1024 * 1024) {
-        setErrorMessage("File size exceeds 10MB limit.");
-        return;
-      }
-      setSelectedFile(file);
-      setErrorMessage(null);
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0] ?? null;
+    if (file && (file.size > 4 * 1024 * 1024 || !/\.(pdf|doc|docx)$/i.test(file.name))) {
+      event.currentTarget.value = '';
+      setSelectedFile(null);
+      setErrorMessage('Choose a PDF, DOC or DOCX file up to 4 MB.');
+      return;
     }
+    setSelectedFile(file);
+    setErrorMessage(null);
   };
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const body = new FormData(form);
+    const portfolioUrl = body.get('portfolioUrl');
+    body.delete('portfolioUrl');
+    if (typeof portfolioUrl === 'string' && portfolioUrl.trim()) {
+      body.set('resumeUrl', portfolioUrl.trim());
+    }
+    if (selectedFile) body.set('resume', selectedFile);
+
     setIsSubmitting(true);
+    setIsSubmitted(false);
     setErrorMessage(null);
-    
-    const formData = new FormData(e.currentTarget);
-    const portfolioUrl = formData.get('portfolioUrl') as string;
-    const resumeInfo = selectedFile 
-      ? `File: ${selectedFile.name} (${(selectedFile.size / 1024).toFixed(1)} KB)`
-      : portfolioUrl || 'Submitted via web form';
-
-    const data = {
-      name: formData.get('name') as string,
-      email: formData.get('email') as string,
-      phone: (formData.get('phone') as string) || null,
-      experience: formData.get('experience') as string,
-      position: formData.get('position') as string,
-      message: (formData.get('message') as string) || null,
-      resumeUrl: resumeInfo,
-    };
-    
-    try {
-      const res = await fetch(`${getApiBaseUrl()}/career-applications`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
-      const result = await res.json().catch(() => null);
-
-      if (res.ok) {
-        setIsSubmitted(true);
-        setSelectedFile(null);
-        e.currentTarget.reset();
-        setTimeout(() => setIsSubmitted(false), 6000);
-      } else {
-        setErrorMessage(result?.error || 'Unable to submit application. Please check your information and try again.');
-      }
-    } catch (err) {
-      console.error(err);
-      setErrorMessage('Network error. Please try again or reach out directly to careers@atsmartliving.com');
-    } finally {
-      setIsSubmitting(false);
+    const result = await apiFetch('/career-applications', { method: 'POST', body });
+    setIsSubmitting(false);
+    if (result.ok) {
+      trackConversion('career');
+      form.reset();
+      setSelectedFile(null);
+      setIsSubmitted(true);
+    } else {
+      setErrorMessage(result.error || 'Unable to submit the application. Please try again.');
     }
   };
 
@@ -111,8 +93,9 @@ export default function CareersApplicationForm() {
           onSubmit={handleSubmit}
           className="ca-el w-full bg-panel rounded-3xl p-8 md:p-12 shadow-sm border border-border flex flex-col gap-6 text-left"
         >
+          {isSubmitted && <p role="status" className="text-sm font-medium text-accent">Your application was received.</p>}
           {errorMessage && (
-            <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm font-medium">
+            <div role="alert" className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm font-medium">
               {errorMessage}
             </div>
           )}
@@ -209,7 +192,7 @@ export default function CareersApplicationForm() {
               ) : (
                 <>
                   <p className="text-sm font-medium text-foreground mb-1">Click to upload or drag and drop</p>
-                  <p className="text-xs font-light text-muted">PDF, DOC, DOCX up to 10MB</p>
+                  <p className="text-xs font-light text-muted">PDF, DOC, DOCX up to 4 MB</p>
                 </>
               )}
               <input
@@ -238,7 +221,7 @@ export default function CareersApplicationForm() {
               type="submit"
               variant="interactive"
               size="xl"
-              disabled={isSubmitting || isSubmitted}
+              disabled={isSubmitting}
               className="w-full md:w-auto disabled:opacity-70"
             >
               {isSubmitting ? (

@@ -12,7 +12,7 @@ import OurLocations from "@/components/sections/about/OurLocations";
 import AboutCTA from "@/components/sections/about/AboutCTA";
 
 export const metadata: Metadata = {
-  title: "About Us | AT Smart Living",
+  title: "About Us",
   description: "We design intelligent living experiences. A cinematic architectural brand story of luxury smart automation and lighting control.",
 };
 

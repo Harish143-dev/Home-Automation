@@ -17,7 +17,7 @@ const SCENARIOS = [
     id: "visitor-arrival",
     title: "Visitor Arrival",
     description: "Receive a live video call on your smartphone, speak with visitors, verify their identity, and grant access remotely from anywhere.",
-    image: "/images/projects/residential/vishal-udani/1.jpg"
+    image: "/images/projects/residential/private-residence-mumbai/1.jpg"
   },
   {
     id: "vacation-mode",
@@ -29,7 +29,7 @@ const SCENARIOS = [
     id: "late-night",
     title: "Late-Night Security",
     description: "Motion detected outdoors automatically turns on pathway and perimeter lights while sending an instant alert to your smartphone.",
-    image: "/images/projects/residential/sournika-villa/2.jpg"
+    image: "/images/projects/residential/villa-delhi-ncr/2.jpg"
   },
   {
     id: "emergency-alerts",

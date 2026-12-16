@@ -8,6 +8,7 @@ const router = Router();
 
 router.post('/', authenticateAdmin, upload.single('image'), createProject);
 router.get('/', getProjects);
+router.get('/admin', authenticateAdmin, getProjects);
 router.get('/:id', validateIdParam, getProject);
 router.put('/:id', authenticateAdmin, validateIdParam, upload.single('image'), updateProject);
 router.delete('/:id', authenticateAdmin, validateIdParam, deleteProject);

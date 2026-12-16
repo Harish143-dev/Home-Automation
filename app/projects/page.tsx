@@ -8,7 +8,7 @@ import { NewsletterSignup } from "@/components/sections/projects/NewsletterSignu
 import { AwardsSection } from "@/components/sections/home/AwardsSection";
 
 export const metadata: Metadata = {
-  title: "Proud Projects | AT Smart Living",
+  title: "Proud Projects",
   description: "Explore our portfolio of luxury residential and commercial automation projects.",
 };
 

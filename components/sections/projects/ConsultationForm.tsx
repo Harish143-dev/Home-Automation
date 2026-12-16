@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
-import { getApiBaseUrl } from "@/lib/api";
+import { trackConversion } from "@/lib/conversions";
+import { apiFetch } from "@/lib/api";
 
 export function ConsultationForm() {
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -29,14 +30,15 @@ export function ConsultationForm() {
     };
     
     try {
-      const res = await fetch(`${getApiBaseUrl()}/leads`, {
+      const res = await apiFetch('/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
-      const result = await res.json().catch(() => null);
+      const result = res;
 
       if (res.ok) {
+        trackConversion('consultation');
         setIsSubmitted(true);
       } else {
         setErrorMessage(result?.error || 'Failed to submit consultation request. Please check your details.');

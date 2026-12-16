@@ -6,10 +6,12 @@ import Link from 'next/link';
 import { LayoutDashboard, FolderKanban, PenTool, Briefcase, Mail, UserCheck, LogOut, Loader2, ChevronRight, Menu, X, ExternalLink } from 'lucide-react';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+  const [drawerPath, setDrawerPath] = useState<string>();
+  if (drawerPath && drawerPath !== pathname) setDrawerPath(undefined);
+  const mobileMenuOpen = drawerPath === pathname;
+  const setMobileMenuOpen = (open: boolean) => setDrawerPath(open ? pathname : undefined);
   const router = useRouter();
 
   useEffect(() => {
@@ -19,18 +21,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         router.push('/admin/login');
       } else if (token && pathname?.includes('/admin/login')) {
         router.push('/admin');
-      } else {
-        setIsAuthenticated(!!token);
       }
       setIsLoading(false);
     };
     checkAuth();
   }, [pathname, router]);
-
-  // Close mobile drawer on route change
-  useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [pathname]);
 
   const handleLogout = () => {
     localStorage.removeItem('adminToken');

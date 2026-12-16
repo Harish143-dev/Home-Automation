@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | AT Smart Living',
+  title: 'Privacy Policy',
   description: 'Privacy policy and data protection standards for AT Smart Living (Anusha Technovision Pvt. Ltd.).',
 };
 

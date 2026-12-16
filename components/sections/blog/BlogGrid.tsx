@@ -1,53 +1,21 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import NextImage from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock, CalendarDays, Search, BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getApiBaseUrl } from "@/lib/api";
-import { BlogCardSkeleton } from "@/components/ui/skeleton";
-import { BlogItem, transformBackendBlog } from "@/lib/blogUtils";
+import type { BlogItem } from "@/lib/blogUtils";
 
 const BASE_CATEGORIES = ["All Categories", "Smart Living", "Hospitality", "Home Automation", "Lighting Design"];
 
-export default function BlogGrid() {
-  const [activeCategory, setActiveCategory] = useState("All Categories");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [articles, setArticles] = useState<BlogItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    let isMounted = true;
-    setIsLoading(true);
-
-    fetch(`${getApiBaseUrl()}/blogs`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (!isMounted) return;
-        if (data.success && Array.isArray(data.data)) {
-          const liveBlogs = data.data.map(transformBackendBlog);
-          setArticles(liveBlogs);
-        } else {
-          setArticles([]);
-        }
-      })
-      .catch((err) => {
-        console.error("Failed to load backend blogs:", err);
-        if (isMounted) {
-          setArticles([]);
-        }
-      })
-      .finally(() => {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+export default function BlogGrid({ articles, initialSearch, initialCategory }: {
+  articles: BlogItem[];
+  initialSearch?: string;
+  initialCategory?: string;
+}) {
+  const [activeCategory, setActiveCategory] = useState(initialCategory || "All Categories");
+  const [searchQuery, setSearchQuery] = useState(initialSearch || "");
 
   // Compute available categories dynamically from backend blogs + base categories
   const dynamicCategories = Array.from(
@@ -80,6 +48,7 @@ export default function BlogGrid() {
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
+                aria-pressed={activeCategory === cat}
                 className={cn(
                   "px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 border",
                   activeCategory === cat
@@ -98,6 +67,7 @@ export default function BlogGrid() {
           <input
             type="text"
             placeholder="Search keywords..."
+            aria-label="Search articles"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-transparent border border-border/80 rounded-full pl-4 pr-10 py-2.5 text-sm font-light text-foreground focus:outline-none focus:border-accent transition-colors"
@@ -108,13 +78,11 @@ export default function BlogGrid() {
 
       {/* Grid of Articles */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8">
-        {isLoading ? (
-          Array.from({ length: 6 }).map((_, i) => <BlogCardSkeleton key={i} />)
-        ) : filteredArticles.length > 0 ? (
+        {filteredArticles.length > 0 ? (
           filteredArticles.map((article) => (
             <Link
               href={`/blog/${article.slug}`}
-              key={article.id}
+              key={article.slug}
               className="group flex flex-col bg-background border border-border/50 rounded-xl overflow-hidden hover:border-border transition-colors duration-300"
             >
               {/* Image Container */}
@@ -181,7 +149,7 @@ export default function BlogGrid() {
       </div>
 
       {/* Pagination (only when multiple pages exist) */}
-      {!isLoading && filteredArticles.length > 9 && (
+      {filteredArticles.length > 9 && (
         <div className="mt-12 flex justify-center w-full">
           <div className="flex items-center gap-1 sm:gap-2">
             <button

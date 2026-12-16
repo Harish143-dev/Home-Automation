@@ -4,6 +4,10 @@ import { SmoothScrollProvider } from "../components/layout/SmoothScrollProvider"
 import { Footer } from "../components/layout/Footer";
 import { cn } from "@/lib/utils";
 import { NavBar } from "@/components/layout/NavBar";
+import { siteOrigin } from "@/lib/site";
+import Script from "next/script";
+
+const analyticsId = process.env.NEXT_PUBLIC_GA_ID?.match(/^G-[A-Z0-9]+$/)?.[0];
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -13,7 +17,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://atsmartliving.com'),
+  metadataBase: new URL(siteOrigin),
   title: {
     default: "AT Smart Living — Luxury Home Automation & Intelligent Spaces",
     template: "%s | AT Smart Living",
@@ -32,7 +36,6 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://atsmartliving.com",
     siteName: "AT Smart Living",
     title: "AT Smart Living — Luxury Home Automation & Intelligent Spaces",
     description: "Intelligent automation for luxury living, hospitality, and commercial spaces across India.",
@@ -76,10 +79,26 @@ export default function RootLayout({
       <body className="bg-background text-foreground antialiased" suppressHydrationWarning>
 
         <SmoothScrollProvider>
+          <a href="#site-content" className="sr-only z-[10000000] focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:rounded focus:bg-background focus:p-3">
+            Skip to content
+          </a>
           <NavBar />
-          {children}
-          <Footer />
+          <div id="site-content" tabIndex={-1}>
+            {children}
+            <Footer />
+          </div>
         </SmoothScrollProvider>
+        {analyticsId && (
+          <>
+            <Script id="analytics-setup" strategy="afterInteractive">{`
+              window.dataLayer = window.dataLayer || [];
+              window.gtag = function () { window.dataLayer.push(arguments); };
+              window.gtag('js', new Date());
+              window.gtag('config', '${analyticsId}');
+            `}</Script>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${analyticsId}`} strategy="afterInteractive" />
+          </>
+        )}
       </body>
     </html>
   );

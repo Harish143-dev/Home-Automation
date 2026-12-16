@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Button } from "../../ui/button";
 import { gsap, useGSAP, ScrollTrigger } from "../../../lib/gsapSetup";
 import { useReducedMotion } from "../../../hooks/useReducedMotion";
+import { DELHI_EXPERIENCE_CENTRE_DIRECTIONS } from "@/lib/contactDetails";
 
 const SCHEDULE_FORM_URL = "https://script.google.com/a/macros/anushagroup.com/s/AKfycbxva-0PxHEmyVBik8AIc7MN4Hoi6khCnWxYv6ZjJ-r1e6d1pknOy8gCgbcIs-vmtkkw/exec";
 
@@ -23,7 +24,7 @@ const EXPERIENCE_CENTRES = [
     ],
     ctas: [
       { label: "Schedule a Visit", action: SCHEDULE_FORM_URL, external: true, variant: "interactive" },
-      { label: "Get Directions", action: "https://maps.google.com/maps?q=D20,+Block+D,+Jangpura,+New+Delhi,+Delhi+110014", external: true, variant: "outline" }
+      { label: "Get Directions", action: DELHI_EXPERIENCE_CENTRE_DIRECTIONS, external: true, variant: "outline" }
     ],
     image: "/assets/residential/delhi.webp"
   },

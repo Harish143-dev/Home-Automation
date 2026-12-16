@@ -2,7 +2,6 @@
 
 import React, { useRef } from 'react';
 import Image, { StaticImageData } from 'next/image';
-import Link from 'next/link';
 import { CheckCircle2, Home, Building2, Hotel } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { gsap, useGSAP } from '@/lib/gsapSetup';
@@ -25,7 +24,6 @@ interface CalculatorCardData {
   description: string;
   pointers: string[];
   ctaText: string;
-  href: string;
 }
 
 const CALCULATOR_CARDS: CalculatorCardData[] = [
@@ -44,7 +42,6 @@ const CALCULATOR_CARDS: CalculatorCardData[] = [
       'Potential savings by automation system',
     ],
     ctaText: 'Calculate My Home Savings',
-    href: '/contact?type=home',
   },
   {
     id: 'office',
@@ -61,7 +58,6 @@ const CALCULATOR_CARDS: CalculatorCardData[] = [
       'Potential automation payback',
     ],
     ctaText: 'Calculate Office Savings',
-    href: '/contact?type=office',
   },
   {
     id: 'hotel',
@@ -78,11 +74,10 @@ const CALCULATOR_CARDS: CalculatorCardData[] = [
       'Potential automation payback',
     ],
     ctaText: 'Calculate Hotel Savings',
-    href: '/contact?type=hotel',
   },
 ];
 
-export function ChooseCalculatorSection() {
+export function ChooseCalculatorSection({ onSelect }: { onSelect: (type: CalculatorType) => void }) {
   const sectionRef = useRef<HTMLElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -121,7 +116,7 @@ export function ChooseCalculatorSection() {
     );
 
     scheduleScrollRefresh();
-  }, { scope: sectionRef, dependencies: [prefersReducedMotion] });
+  }, { scope: sectionRef, dependencies: [prefersReducedMotion], revertOnUpdate: true });
 
   return (
     <section
@@ -212,15 +207,14 @@ export function ChooseCalculatorSection() {
 
                   {/* CTA Button */}
                   <div className="pt-2">
-                    <Link href={card.href} className="w-full block">
                       <Button
+                        onClick={() => onSelect(card.id)}
                         variant="interactive"
                         size="lg"
                         className="w-full"
                       >
                         {card.ctaText}
                       </Button>
-                    </Link>
                   </div>
                 </div>
               </div>

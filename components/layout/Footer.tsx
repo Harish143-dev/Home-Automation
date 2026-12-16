@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { gsap, useGSAP } from '../../lib/gsapSetup';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { MapPin } from 'lucide-react';
+import { DELHI_EXPERIENCE_CENTRE_ADDRESS, DELHI_EXPERIENCE_CENTRE_MAP } from '@/lib/contactDetails';
 
 const FOOTER_LINKS = {
   residential: [
@@ -60,21 +61,20 @@ export function Footer() {
 
       gsap.fromTo(
         '.footer-col',
-        { y: 30, opacity: 0 },
+        { y: 30 },
         {
           scrollTrigger: {
             trigger: footerRef.current,
             start: 'top 90%',
           },
           y: 0,
-          opacity: 1,
           duration: 0.8,
           stagger: 0.1,
           ease: 'power3.out',
         }
       );
     },
-    { scope: footerRef, dependencies: [prefersReducedMotion] }
+    { scope: footerRef, dependencies: [prefersReducedMotion], revertOnUpdate: true }
   );
 
   if (pathname?.startsWith('/admin')) {
@@ -203,14 +203,14 @@ export function Footer() {
             {/* Google Map Integration of main office */}
             <div className="w-full h-32 bg-black/5 rounded-lg overflow-hidden mb-6 border border-black/10">
               <iframe
-                src="https://maps.google.com/maps?q=D20,+Block+D,+Jangpura,+New+Delhi,+Delhi+110014&t=&z=14&ie=UTF8&iwloc=&output=embed"
+                src={DELHI_EXPERIENCE_CENTRE_MAP}
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
                 allowFullScreen={false}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                title="Google Map Integration of Main Office"
+                title="Map of the Delhi Experience Centre"
               />
             </div>
 
@@ -221,8 +221,7 @@ export function Footer() {
                 <MapPin className="w-4 h-4 text-accent shrink-0 mt-0.5" strokeWidth={1.5} />
                 <div className="flex flex-col text-[13px] text-black/70 leading-snug">
                   <span className="font-semibold text-black">Delhi</span>
-                  <span>Lower Ground Floor, D20, Block D, Jangpura</span>
-                  <span>New Delhi, Delhi 110014</span>
+                  <span>{DELHI_EXPERIENCE_CENTRE_ADDRESS}</span>
                   <div className="flex flex-wrap gap-x-2 gap-y-0.5 mt-1 text-[12px] text-black/60">
                     <a href="tel:+911124324113" className="hover:text-accent transition-colors">
                       +91-11-24324113
@@ -282,7 +281,7 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="w-full h-px bg-black/10 mt-16 mb-8" />
-        <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-[12px] text-black/50">
+        <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-[12px] text-muted">
           <p>© {new Date().getFullYear()} AT Smart Living. All rights reserved.</p>
         </div>
       </div>

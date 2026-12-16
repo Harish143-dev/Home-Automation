@@ -5,6 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { gsap, useGSAP } from "../../../lib/gsapSetup";
 import { useReducedMotion } from "../../../hooks/useReducedMotion";
 import Link from "next/link";
+import { GENERAL_INQUIRIES_EMAIL } from "@/lib/contactDetails";
 
 export function ContactExperience() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -20,10 +21,9 @@ export function ContactExperience() {
 
       gsap.fromTo(
         elements,
-        { y: 30, opacity: 0 },
+        { y: 30 },
         {
           y: 0,
-          opacity: 1,
           duration: 1,
           stagger: 0.1,
           ease: "power2.out",
@@ -34,7 +34,7 @@ export function ContactExperience() {
         }
       );
     },
-    { scope: sectionRef, dependencies: [prefersReducedMotion] }
+    { scope: sectionRef, dependencies: [prefersReducedMotion], revertOnUpdate: true }
   );
 
   return (
@@ -69,8 +69,8 @@ export function ContactExperience() {
 
           <ContactRow
             label="General Inquiries"
-            value="info@anushagroup.com"
-            href="mailto:info@anushagroup.com"
+            value={GENERAL_INQUIRIES_EMAIL}
+            href={`mailto:${GENERAL_INQUIRIES_EMAIL}`}
           />
 
           <ContactRow
