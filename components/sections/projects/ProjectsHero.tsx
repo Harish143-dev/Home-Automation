@@ -1,83 +1,12 @@
-"use client";
-
-import { useRef } from "react";
-import NextImage from "next/image";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { EditorialHero } from "@/components/sections/editorial-hero";
 
 export function ProjectsHero() {
- const sectionRef = useRef<HTMLElement>(null);
- const textRef = useRef<HTMLHeadingElement>(null);
- const reduceMotion = useReducedMotion();
-
- useGSAP(() => {
- if (!textRef.current || reduceMotion) return;
- const lines = textRef.current.querySelectorAll(".hero-line");
-
- // Reveal typography
- gsap.fromTo(lines,
- { yPercent: 120, opacity: 0 },
- {
- yPercent: 0,
- opacity: 1,
- duration: 1.5,
- stagger: 0.15,
- ease: "power3.out",
- delay: 0.2
- }
- );
-
- // Subtle parallax on the background image
- gsap.to(".projects-hero-bg", {
- yPercent: 15,
- ease: "none",
- scrollTrigger: {
- trigger: sectionRef.current,
- start: "top top",
- end: "bottom top",
- scrub: true
- }
- });
-
- }, { scope: sectionRef, dependencies: [reduceMotion], revertOnUpdate: true });
-
- return (
- <section
- ref={sectionRef}
- data-navbar-theme="dark"
- className="relative w-full h-[60vh] min-h-[400px] flex overflow-hidden bg-secondary px-6 sm:px-12 md:px-24 flex-col justify-end"
- >
- {/* Background Image */}
- <div className="absolute inset-0 z-0 projects-hero-bg will-change-transform">
- <NextImage
- src="/images/projects/commercial/meta-office-gurgaon/1.jpg"
- alt=""
- fill
- priority
- sizes="100vw"
- className="object-cover"
- />
- {/* Cinematic dark overlay */}
- <div className="absolute inset-0 bg-black/70" />
- <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
- </div>
-
- {/* Content aligned to center for projects hero */}
- <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 md:px-16 lg:px-24 flex flex-col items-start justify-end flex-grow pb-16 md:pb-24 pointer-events-none select-none">
- <div className="flex items-center gap-4 overflow-hidden">
- <div className="h-[1px] w-8 sm:w-12 bg-accent/60" />
- <span className="text-[10px] sm:text-xs tracking-[0.3em] text-white/70">
- Portfolio
- </span>
- <div className="h-[1px] w-8 sm:w-12 bg-accent/60" />
- </div>
-
- <h1 ref={textRef} className="text-white text-balance mb-6 max-w-4xl">
-   <span className="hero-line block">Proud Projects</span>
-   <span className="hero-line block">by ATPL</span>
- </h1>
- </div>
- </section>
- );
+  return (
+    <EditorialHero
+      eyebrow={"Portfolio"}
+      title={"Proud Projects\nby ATPL"}
+      image="/images/projects/commercial/meta-office-gurgaon/1.jpg"
+      compact
+    />
+  );
 }

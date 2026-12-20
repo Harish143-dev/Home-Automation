@@ -12,13 +12,14 @@ export const metadata: Metadata = {
   description: "Explore our portfolio of luxury residential and commercial automation projects.",
 };
 
-export default function ProjectsPage() {
+export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ category?: string | string[] }> }) {
+  const { category } = await searchParams;
   return (
     <main className="relative bg-background text-foreground min-h-screen">
       <ProjectsHero />
 
       <ProjectsLayout>
-        <ProjectGrid />
+        <ProjectGrid key={typeof category === "string" ? category : "all"} initialCategory={typeof category === "string" ? category : undefined} />
         <ProjectsSidebar />
       </ProjectsLayout>
 

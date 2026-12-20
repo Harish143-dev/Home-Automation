@@ -1,5 +1,6 @@
 "use client";
 
+import { FormError } from "@/components/ui/form-error";
 import { useState } from "react";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { trackConversion } from "@/lib/conversions";
@@ -82,7 +83,7 @@ export function NewsletterSignup() {
             <span className="text-base font-light tracking-wide text-foreground">You've successfully subscribed.</span>
           </div>
         )}
-        {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
+        {error && <div className="mt-4 w-full text-left"><FormError message={error} /></div>}
 
       </div>
     </section>

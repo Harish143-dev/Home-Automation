@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { gsap, useGSAP } from '../../../lib/gsapSetup';
 import { useReducedMotion } from '../../../hooks/useReducedMotion';
 
@@ -54,10 +55,16 @@ function LogoMark({ className = '' }: { className?: string }) {
 export function BrandIntro() {
   const overlayRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
-  const [shouldShow, setShouldShow] = React.useState<boolean | null>(null);
+  const [shouldShow, setShouldShow] = React.useState(false);
 
   React.useEffect(() => {
-    const skip = sessionStorage.getItem('brandIntroPlayed') || prefersReducedMotion;
+    let hasPlayed = false;
+    try {
+      hasPlayed = sessionStorage.getItem('brandIntroPlayed') === 'true';
+    } catch {
+      // The animation can still play if browser storage is unavailable.
+    }
+    const skip = hasPlayed || prefersReducedMotion;
     const timer = window.setTimeout(() => {
       setShouldShow(!skip);
       if (skip) window.dispatchEvent(new CustomEvent('introComplete'));
@@ -68,30 +75,22 @@ export function BrandIntro() {
   useGSAP(
     () => {
       const overlay = overlayRef.current;
-      if (!overlay || !shouldShow) return;
+      if (!overlay || !shouldShow || prefersReducedMotion) return;
 
-      if (prefersReducedMotion) {
-        gsap.set(overlay, { display: 'none', pointerEvents: 'none' });
-        window.dispatchEvent(new CustomEvent('introComplete'));
-        return;
-      }
+      const rootStyle = document.documentElement.style;
+      const bodyStyle = document.body.style;
+      const rootOverflow = rootStyle.overflow;
+      const bodyOverflow = bodyStyle.overflow;
+      rootStyle.overflow = 'hidden';
+      bodyStyle.overflow = 'hidden';
 
-      document.documentElement.style.overflow = 'hidden';
-      document.body.style.overflow = 'hidden';
-      document.documentElement.style.position = 'fixed';
-      document.documentElement.style.width = '100%';
-      document.documentElement.style.height = '100%';
-
-      // Safety timeout
+      let scrollLocked = true;
       const unlockScroll = () => {
-        document.documentElement.style.overflow = '';
-        document.body.style.overflow = '';
-        document.documentElement.style.position = '';
-        document.documentElement.style.width = '';
-        document.documentElement.style.height = '';
+        if (!scrollLocked) return;
+        scrollLocked = false;
+        rootStyle.overflow = rootOverflow;
+        bodyStyle.overflow = bodyOverflow;
       };
-
-      const safetyTimer = setTimeout(unlockScroll, 8000);
 
       const logoImg = overlay.querySelector('.intro-logo');
       const contentGroup = overlay.querySelector('.intro-content');
@@ -103,13 +102,21 @@ export function BrandIntro() {
       gsap.set(contentGroup, { opacity: 1 });
       gsap.set(loadingProgress, { strokeDashoffset: 716.28 });
 
-      const tl = gsap.timeline({
-        onComplete: () => {
-          clearTimeout(safetyTimer);
-          unlockScroll();
-          sessionStorage.setItem('brandIntroFinished', 'true');
-        },
-      });
+      const finish = () => {
+        window.clearTimeout(safetyTimer);
+        unlockScroll();
+        try {
+          sessionStorage.setItem('brandIntroPlayed', 'true');
+        } catch {
+          // Unavailable storage should never block the hero.
+        }
+        setShouldShow(false);
+      };
+      const tl = gsap.timeline({ onComplete: finish });
+      const safetyTimer = window.setTimeout(() => {
+        tl.kill();
+        finish();
+      }, 8000);
 
       /* ═══════════════════════════════════════════════
          IN — Logo Fade & Loader (0s → 2.4s)
@@ -142,10 +149,9 @@ export function BrandIntro() {
       tl.to(
         loadingCircle,
         {
-          rotation: 360,
-          duration: 3,
+          rotation: 444,
+          duration: 3.7,
           ease: 'linear',
-          repeat: -1,
         },
         0
       );
@@ -208,17 +214,16 @@ export function BrandIntro() {
         unlockScroll();
       };
     },
-    { scope: overlayRef, dependencies: [prefersReducedMotion, shouldShow] }
+    { scope: overlayRef, dependencies: [prefersReducedMotion, shouldShow], revertOnUpdate: true }
   );
 
-  if (shouldShow === false) return null;
+  if (!shouldShow || prefersReducedMotion) return null;
 
-  const taglineText = 'Designing Intelligent Spaces';
-
-  return (
+  return createPortal(
     <div
       ref={overlayRef}
-      className={`fixed inset-0 z-[10000] overflow-hidden transition-opacity duration-300 ${shouldShow === null ? 'opacity-0' : 'opacity-100'}`}
+      className="fixed inset-0 z-[10000001] overflow-hidden"
+      data-lenis-prevent
       style={{ touchAction: 'none' }}
       aria-hidden="true"
     >
@@ -240,6 +245,7 @@ export function BrandIntro() {
         {/* Logo */}
         <LogoMark />
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

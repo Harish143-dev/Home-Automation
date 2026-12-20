@@ -49,6 +49,104 @@ body {
   font-family: var(--font-sans);
 }
 
+.editorial-hero {
+  position: relative;
+  display: grid;
+  align-items: end;
+  isolation: isolate;
+  min-block-size: min(56rem, 92svh);
+  inline-size: 100%;
+  overflow: clip;
+  background: #242921;
+  color: white;
+}
+
+.editorial-hero-compact {
+  min-block-size: clamp(21rem, 54svh, 36rem);
+}
+
+.editorial-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(15 17 13 / .92), rgb(15 17 13 / .69) 46%, rgb(15 17 13 / .18) 86%),
+    linear-gradient(90deg, rgb(15 17 13 / .48), transparent 78%);
+}
+
+.editorial-hero-content {
+  position: relative;
+  z-index: 1;
+  inline-size: min(100%, 86rem);
+  margin-inline: auto;
+  padding: clamp(7rem, 17vh, 10rem) clamp(1.25rem, 7vw, 6rem) clamp(2.75rem, 9vh, 6rem);
+}
+
+.editorial-hero h1 {
+  max-inline-size: 19ch;
+  color: white;
+  font-size: clamp(2.25rem, 5.4vw, 5.25rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+  white-space: pre-line;
+}
+
+.editorial-hero-compact h1 {
+  font-size: clamp(2.25rem, 4.7vw, 4.5rem);
+}
+
+.editorial-hero-eyebrow {
+  margin-block-end: .85rem;
+  color: #f4e8d2;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.editorial-hero-description {
+  max-inline-size: 53ch;
+  margin-block-start: 1rem;
+  color: #fff9ec;
+  font-size: clamp(1rem, 1.45vw, 1.125rem);
+  line-height: 1.55;
+}
+
+.editorial-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .7rem;
+  margin-block-start: 1.5rem;
+}
+
+.editorial-hero-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  min-block-size: 3.125rem;
+  padding: .65rem 1.2rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: white;
+  font-size: .94rem;
+  font-weight: 700;
+  transition: background-color .2s ease, border-color .2s ease;
+}
+
+.editorial-hero-primary { background: var(--color-accent); }
+.editorial-hero-primary:hover { background: #a62320; }
+.editorial-hero-secondary { background: rgb(18 20 16 / .54); border-color: rgb(255 255 255 / .5); }
+.editorial-hero-secondary:hover { background: #30352a; border-color: white; }
+.editorial-hero-link:focus-visible { outline-color: white; }
+
+@media (max-width: 639px) {
+  .editorial-hero-scrim {
+    background: linear-gradient(0deg, rgb(15 17 13 / .94), rgb(15 17 13 / .73) 59%, rgb(15 17 13 / .24));
+  }
+  .editorial-hero-actions { align-items: flex-start; flex-direction: column; }
+}
+
 h1,
 h2,
 h3,
@@ -123,6 +221,10 @@ h6 {
 
 .motion-layer {
   will-change: transform, opacity;
+}
+
+#hero[data-scroll-animated] {
+  margin-bottom: -60vh;
 }
 
 .fp-image {

@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function GuestRoomAutomationPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center bg-background">
+    <main className="overflow-x-clip flex min-h-screen flex-col items-center bg-background">
       <GuestRoomHero />
       <GuestRoomIntro />
       <GuestRoomWhyChooseUs />

@@ -139,6 +139,7 @@ export default function FullscreenMenu({ isOpen, onClose }: FullscreenMenuProps)
       id="fullscreen-menu"
       role="dialog"
       aria-modal={isOpen || undefined}
+      aria-hidden={isOpen ? undefined : true}
       aria-label="Site navigation"
       inert={!isOpen}
       tabIndex={-1}
@@ -200,7 +201,7 @@ export default function FullscreenMenu({ isOpen, onClose }: FullscreenMenuProps)
                   {activeCategory.label}
                 </h3>
 
-                {/* If the category has a 3rd level (like "The Future of") */}
+                {/* Categories with a third navigation level */}
                 {activeCategory.items.some(sub => sub.items) ? (
                   <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-8 xl:gap-y-12">
                     {activeCategory.items.map(subCategory => (

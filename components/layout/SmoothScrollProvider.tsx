@@ -4,6 +4,7 @@ import React, { useRef, useState, useEffect, ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import Lenis from 'lenis';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { gsap, ScrollTrigger, useGSAP } from '../../lib/gsapSetup';
 import { refreshAfterLayoutSettles } from '../../lib/scrollRefresh';
 import { LenisContext } from '../../lib/lenisContext';
@@ -23,6 +24,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
   const [lenisInstance, setLenisInstance] = useState<Lenis | null>(null);
   const prefersReducedMotion = useReducedMotion();
+  const { isReady, isMobile } = useBreakpoint();
   const pathname = usePathname();
 
   // Reset scroll to top (first position) on page navigation
@@ -54,7 +56,8 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   useGSAP(() => {
-    if (prefersReducedMotion) {
+    if (!isReady) return;
+    if (prefersReducedMotion || isMobile) {
       refreshAfterLayoutSettles();
       return;
     }
@@ -87,7 +90,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       lenisRef.current = null;
       setLenisInstance(null);
     };
-  }, { dependencies: [prefersReducedMotion] });
+  }, { dependencies: [isReady, isMobile, prefersReducedMotion], revertOnUpdate: true });
 
   return (
     <LenisContext.Provider value={lenisInstance}>

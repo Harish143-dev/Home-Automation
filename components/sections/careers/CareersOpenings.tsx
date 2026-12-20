@@ -9,13 +9,24 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { EASE, DURATION, STAGGER } from "@/lib/animation.config";
 import { scheduleScrollRefresh } from "@/lib/scrollRefresh";
-import { Button } from "@/components/ui/button";
-import { MapPin, Briefcase, Clock, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { getApiBaseUrl } from "@/lib/api";
+import CareersApplicationForm from "./CareersApplicationForm";
+import { MapPin, Briefcase, Clock, ChevronLeft, ChevronRight } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 import { stripHtml } from "@/lib/utils";
+import { CareerOpeningSkeleton } from "@/components/ui/skeleton";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
+}
+
+interface Opening {
+  id: string | number;
+  title: string;
+  location: string;
+  experience: string;
+  type: string;
+  description: string;
+  isActive?: boolean;
 }
 
 const STATIC_OPENINGS = [
@@ -37,61 +48,41 @@ const STATIC_OPENINGS = [
   }
 ];
 
-import { CareerOpeningSkeleton } from "@/components/ui/skeleton";
+type OpeningsState = { status: "loading" | "unavailable" } | { status: "ready"; jobs: Opening[] };
 
 export default function CareersOpenings() {
+  const [position, setPosition] = useState("");
+
+  return (
+    <>
+      <OpenPositions onApply={setPosition} />
+      <CareersApplicationForm position={position} onPositionChange={setPosition} />
+    </>
+  );
+}
+
+function OpenPositions({ onApply }: { onApply: (position: string) => void }) {
   const sectionRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const [openings, setOpenings] = useState(STATIC_OPENINGS);
-  const [isLoading, setIsLoading] = useState(true);
+  const [openings, setOpenings] = useState<OpeningsState>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
+  const liveJobs = openings.status === "ready" ? openings.jobs : [];
+  const showFallback = openings.status !== "loading" && liveJobs.length === 0;
+  const jobs = showFallback ? STATIC_OPENINGS : liveJobs;
 
   useEffect(() => {
-    let isMounted = true;
     const controller = new AbortController();
-
-    fetch(`${getApiBaseUrl()}/careers`, { signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error(`API responded with status: ${res.status}`);
-        }
-        return res.json();
-      })
-      .then((data) => {
-        if (!isMounted) return;
-        if (data.success && Array.isArray(data.data) && data.data.length > 0) {
-          const active = data.data.filter((c: any) => c.isActive !== false);
-          if (active.length > 0) {
-            setOpenings(
-              active.map((c: any) => ({
-                id: String(c.id),
-                title: c.title,
-                location: c.location || "New Delhi, India",
-                experience: c.experience || "Open Opportunity",
-                type: c.type || "Full Time",
-                department: c.department || "Engineering & Operations",
-                description: c.description,
-              }))
-            );
-          }
-        }
-      })
-      .catch((err) => {
-        if (err.name === "AbortError") return;
-        // Backend service is optional or offline in local dev; smoothly fall back to default openings
-        console.warn("Live careers API unreachable, utilizing static fallback positions:", err?.message || err);
-      })
-      .finally(() => {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      });
-
-    return () => {
-      isMounted = false;
-      controller.abort();
-    };
-  }, []);
+    void apiFetch<Opening[]>("/careers", { signal: controller.signal }).then(({ ok, data }) => {
+      if (controller.signal.aborted) return;
+      if (!ok || !Array.isArray(data?.data)) {
+        setOpenings({ status: "unavailable" });
+        return;
+      }
+      setOpenings({ status: "ready", jobs: data.data.filter((job) => job.isActive !== false) });
+    });
+    return () => controller.abort();
+  }, [attempt]);
 
   const prefersReducedMotion = useReducedMotion();
   const { isReady } = useBreakpoint();
@@ -166,7 +157,7 @@ export default function CareersOpenings() {
           </div>
 
           {/* Slider Navigation Controls (Desktop) */}
-          <div className="co-header-el hidden md:flex items-center gap-4 shrink-0 pb-2">
+          {jobs.length > 1 && <div className="co-header-el hidden md:flex items-center gap-4 shrink-0 pb-2">
             <button
               onClick={scrollPrev}
               className="w-12 h-12 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-accent hover:text-white hover:border-accent transition-all duration-300 shadow-sm bg-white"
@@ -181,22 +172,41 @@ export default function CareersOpenings() {
             >
               <ChevronRight className="w-5 h-5" />
             </button>
-          </div>
+          </div>}
         </div>
       </div>
 
       {/* Job Listings Slider (Full bleed right side) */}
       <div className="w-full relative pl-5 sm:pl-8 md:pl-16 lg:pl-24 xl:pl-[calc(50vw-36rem)]">
+        {openings.status === "unavailable" && (
+          <div className="mb-5 w-full max-w-xl rounded-2xl border border-border bg-panel p-6">
+            <p role="status">We couldn’t load current openings. You can retry or send a general application.</p>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+              <button type="button" className="min-h-11 font-semibold text-accent underline underline-offset-4" onClick={() => {
+                setOpenings({ status: "loading" });
+                setAttempt((previous) => previous + 1);
+              }}>Retry openings</button>
+              <Link href="#application-form" className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-4">General application</Link>
+            </div>
+          </div>
+        )}
+        {openings.status === "ready" && showFallback && (
+          <p role="status" className="mb-5 w-full max-w-xl rounded-2xl border border-border bg-panel p-6">
+            There are no openings right now. You can still <Link href="#application-form" className="font-semibold text-accent underline underline-offset-4">send a general application</Link>.
+          </p>
+        )}
         <div
           ref={listRef}
+          role={showFallback ? "group" : undefined}
+          aria-label={showFallback ? "Previously listed roles" : undefined}
           className="flex gap-6 md:gap-8 w-full overflow-x-auto snap-x snap-mandatory pb-8 pr-5 sm:pr-8 md:pr-16 lg:pr-24 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
         >
-          {isLoading ? (
+          {openings.status === "loading" ? (
             Array.from({ length: 3 }).map((_, i) => (
               <CareerOpeningSkeleton key={i} />
             ))
           ) : (
-            openings.map((job) => (
+            jobs.map((job) => (
               <div
                 key={job.id}
                 className="co-card snap-start group relative bg-white rounded-2xl p-8 border border-border shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-[0_8px_30px_-4px_rgba(0,0,0,0.1)] transition-all duration-500 flex flex-col w-[85vw] sm:w-[320px] md:w-95 shrink-0 min-h-100"
@@ -209,15 +219,15 @@ export default function CareersOpenings() {
                   <div className="flex flex-col gap-3 mb-6">
                     <div className="flex items-center gap-3 text-sm text-muted">
                       <MapPin className="w-4 h-4 text-accent/70 shrink-0" />
-                      <span className="font-light">{job.location}</span>
+                      <span className="font-light">{job.location || "New Delhi, India"}</span>
                     </div>
                     <div className="flex items-center gap-3 text-sm text-muted">
                       <Briefcase className="w-4 h-4 text-accent/70 shrink-0" />
-                      <span className="font-light">{job.experience}</span>
+                      <span className="font-light">{job.experience || "Open Opportunity"}</span>
                     </div>
                     <div className="flex items-center gap-3 text-sm text-muted">
                       <Clock className="w-4 h-4 text-accent/70 shrink-0" />
-                      <span className="font-light">{job.type}</span>
+                      <span className="font-light">{job.type || "Full Time"}</span>
                     </div>
                   </div>
 
@@ -227,10 +237,8 @@ export default function CareersOpenings() {
                 </div>
 
                 <div className="pt-6 border-t border-border mt-6">
-                  <Link href="#application-form" className="w-full">
-                    <Button variant="interactive" size="lg" className="w-full">
-                      Apply Now
-                    </Button>
+                  <Link href="#application-form" onClick={() => onApply(job.title)} className="flex min-h-12 w-full items-center justify-center rounded-full bg-accent px-6 py-3 font-semibold text-white">
+                    Apply Now
                   </Link>
                 </div>
               </div>
@@ -240,20 +248,22 @@ export default function CareersOpenings() {
       </div>
 
       {/* Mobile Controls below slider */}
-      <div className="co-mobile-controls flex md:hidden items-center justify-center gap-4 mt-4 px-5">
+      {jobs.length > 1 && <div className="co-mobile-controls flex md:hidden items-center justify-center gap-4 mt-4 px-5">
         <button
           onClick={scrollPrev}
+          aria-label="Previous job"
           className="w-12 h-12 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-accent hover:text-white hover:border-accent transition-all duration-300 shadow-sm bg-white"
         >
           <ChevronLeft className="w-5 h-5" />
         </button>
         <button
           onClick={scrollNext}
+          aria-label="Next job"
           className="w-12 h-12 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-accent hover:text-white hover:border-accent transition-all duration-300 shadow-sm bg-white"
         >
           <ChevronRight className="w-5 h-5" />
         </button>
-      </div>
+      </div>}
     </section>
   );
 }

@@ -2,16 +2,12 @@
 
 import NextImage from "next/image";
 import React, { useRef, useState } from "react";
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Button } from "../../ui/button";
 import { useBreakpoint } from "../../../hooks/useBreakpoint";
 import { useReducedMotion } from "../../../hooks/useReducedMotion";
 import { gsap, SplitText, useGSAP } from "../../../lib/gsapSetup";
 import { scheduleScrollRefresh } from "../../../lib/scrollRefresh";
-
-const DEFAULT_DESCRIPTION =
-  "Transforming homes with cutting-edge automation since 2002";
 
 const SCROLL_DESCRIPTIONS = [
   "Homes. Hotels. Offices.",
@@ -33,21 +29,21 @@ function drawCoverImage(
   logicalWidth: number,
   logicalHeight: number,
 ) {
-  if (!logicalWidth || !logicalHeight) {
+  const { naturalWidth, naturalHeight } = image;
+  if (!logicalWidth || !logicalHeight || !naturalWidth || !naturalHeight) {
     return;
   }
 
   const scale = Math.max(
-    logicalWidth / image.width,
-    logicalHeight / image.height,
+    logicalWidth / naturalWidth,
+    logicalHeight / naturalHeight,
   );
-  const drawWidth = image.width * scale;
-  const drawHeight = image.height * scale;
+  const drawWidth = naturalWidth * scale;
+  const drawHeight = naturalHeight * scale;
   const offsetX = (logicalWidth - drawWidth) / 2;
   const offsetY = (logicalHeight - drawHeight) / 2;
 
   context.clearRect(0, 0, logicalWidth, logicalHeight);
-  // Disabled high-quality smoothing for massive performance boost during scroll
   context.imageSmoothingEnabled = true;
   context.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
 }
@@ -57,7 +53,7 @@ function loadFrameImage(src: string) {
     const image = new Image();
     image.onload = async () => {
       // Decode image off main thread before resolving, preventing drawImage stutters
-      try { await image.decode(); } catch (e) { }
+      try { await image.decode(); } catch { /* Drawing can still succeed after an interrupted decode. */ }
       resolve(image);
     };
     image.onerror = () => resolve(null);
@@ -69,9 +65,10 @@ export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+  const posterRef = useRef<HTMLImageElement>(null);
   const h1Ref = useRef<HTMLHeadingElement>(null);
   /** Ref for the large reveal text shown during the accent background phase */
-  const revealTextRef = useRef<HTMLHeadingElement>(null);
+  const revealTextRef = useRef<HTMLParagraphElement>(null);
 
   const [isFirstFrameReady, setIsFirstFrameReady] = useState(false);
   const { isMobile, isReady } = useBreakpoint();
@@ -100,6 +97,8 @@ export function HeroSection() {
         return;
       }
 
+      section.dataset.scrollAnimated = "true";
+      setIsFirstFrameReady(false);
       const frameState = { index: 0 };
       // Pre-allocate the full frames array so there are no sparse gaps
       const images: (HTMLImageElement | null)[] = new Array(FRAME_COUNT).fill(null);
@@ -112,8 +111,6 @@ export function HeroSection() {
       let mainTl: gsap.core.Timeline | null = null;
       let firstFrameResolved = false;
       let resizeTimeout: number | undefined;
-      let entranceFallback: ReturnType<typeof setTimeout> | undefined;
-      let onIntroComplete: (() => void) | undefined;
       let nextSection: HTMLElement | null = null;
 
       const getNearestLoadedFrame = (frameIndex: number) => {
@@ -171,35 +168,17 @@ export function HeroSection() {
         currentFrame = loadedFrame;
         drawCoverImage(context, image, canvasDims.w, canvasDims.h);
 
-        if (!firstFrameResolved && loadedFrame === 0) {
+        if (!firstFrameResolved) {
           firstFrameResolved = true;
           setIsFirstFrameReady(true);
         }
       };
 
-      // ── SplitText setup ──
-      // 1. Force h1 invisible (CSS already has opacity-0, but ensure GSAP agrees)
-      // 2. Wait for document.fonts.ready if needed, then split text into words
-      // 3. Hide each word individually and restore h1 opacity
-      let split: SplitText | null = null;
-      const setupSplit = () => {
-        if (!h1Ref.current) return;
-        split = new SplitText(h1Ref.current, { type: "words" });
-        if (split?.words) {
-          gsap.set(split.words, { y: 70, opacity: 0 });
-        }
-        gsap.set(h1Ref.current, { opacity: 1 });
-      };
-
-      if (h1Ref.current) {
-        gsap.set(h1Ref.current, { opacity: 0 });
-        if (typeof document !== 'undefined' && document.fonts && document.fonts.status !== 'loaded') {
-          document.fonts.ready.then(() => {
-            if (active) setupSplit();
-          });
-        } else {
-          setupSplit();
-        }
+      const split = window.scrollY <= 1 && h1Ref.current
+        ? new SplitText(h1Ref.current, { type: "words" })
+        : null;
+      if (split?.words.length) {
+        gsap.from(split.words, { y: 24, opacity: 0.65, stagger: 0.04, duration: 0.8, ease: "power3.out" });
       }
 
       const initAnimations = () => {
@@ -212,7 +191,6 @@ export function HeroSection() {
           ".hero-scroll-desc",
           section,
         ) as HTMLParagraphElement[];
-        const heroCta = section.querySelector('.hero-cta') as HTMLElement;
 
         // Ensure the next section overlaps the pinned HeroSection by forcing its z-index above the pin-spacer
         nextSection = section.nextElementSibling as HTMLElement | null;
@@ -230,67 +208,6 @@ export function HeroSection() {
         gsap.set(revealTextRef.current, { opacity: 0, y: "20vh" });
         gsap.set(heroScrollCopy, { opacity: 0 });
         gsap.set(scrollDescriptions, { opacity: 0, y: 24 });
-
-        // ── Intro-Connected Entrance ──
-        // Content stays hidden until the BrandIntro curtain lifts
-        gsap.set(frame, { opacity: 0 });
-        // h1 words already hidden in SplitText setup above
-        gsap.set(heroCta, { y: 25, autoAlpha: 0 });
-
-        let entranceRan = false;
-        const runEntrance = () => {
-          if (entranceRan) return;
-          entranceRan = true;
-
-          const entranceTl = gsap.timeline();
-
-          // Video frame container fades in
-          entranceTl.to(frame, {
-            opacity: 1,
-            duration: 1.2,
-            ease: "power3.out",
-          }, 0);
-
-          // Heading words cascade in with staggered reveal
-          const animateWords = () => {
-            if (!active) return;
-            if (split?.words) {
-              entranceTl.to(split.words, {
-                y: 0,
-                opacity: 1,
-                stagger: 0.04,
-                duration: 1.1,
-                ease: "power3.out",
-              }, 0.2);
-            } else if (h1Ref.current) {
-              entranceTl.to(h1Ref.current, {
-                opacity: 1,
-                y: 0,
-                duration: 1.1,
-                ease: "power3.out",
-              }, 0.2);
-            }
-          };
-
-          if (split?.words) {
-            animateWords();
-          } else if (typeof document !== 'undefined' && document.fonts && document.fonts.status !== 'loaded') {
-            document.fonts.ready.then(animateWords);
-          } else {
-            animateWords();
-          }
-
-          // CTA buttons slide up
-          entranceTl.to(heroCta, {
-            y: 0,
-            autoAlpha: 1,
-            duration: 0.9,
-            ease: "power3.out",
-          }, 0.5);
-        };
-
-        // Run entrance typography animation immediately on mount
-        runEntrance();
 
         // Scroll distance +=1500% (15x viewport height) for a cinematic, slow-paced scrub
         mainTl = gsap.timeline({
@@ -316,7 +233,7 @@ export function HeroSection() {
         });
         const timeline = mainTl;
 
-        // 1. Scrub through all 144 video frames over the cinematic hero scroll
+        // 1. Scrub through the video frames over the cinematic hero scroll
         timeline.to(
           frameState,
           {
@@ -471,14 +388,17 @@ export function HeroSection() {
       }
 
       async function loadFirstFrame() {
-        await storeFrame(0);
-        if (!active) return;
-        resizeCanvas();
-        renderFrame(requestedFrame);
-        if (!loadedFrames.has(0)) {
-          firstFrameResolved = true;
-          setIsFirstFrameReady(true);
+        const poster = posterRef.current;
+        if (!poster) return;
+        try {
+          await poster.decode();
+        } catch {
+          return;
         }
+        if (!active) return;
+        images[0] = poster;
+        loadedFrames.add(0);
+        renderFrame(requestedFrame);
         scheduleScrollRefresh();
       }
 
@@ -510,8 +430,7 @@ export function HeroSection() {
         active = false;
         window.removeEventListener("scroll", loadScrollFrames);
         window.removeEventListener("resize", handleResize);
-        if (onIntroComplete) window.removeEventListener('introComplete', onIntroComplete);
-        if (entranceFallback) clearTimeout(entranceFallback);
+        delete section.dataset.scrollAnimated;
         if (resizeTimeout) window.clearTimeout(resizeTimeout);
         mainTl?.scrollTrigger?.kill();
         mainTl?.kill();
@@ -524,87 +443,37 @@ export function HeroSection() {
     {
       scope: sectionRef,
       dependencies: [isMobile, isReady, prefersReducedMotion],
+      revertOnUpdate: true,
     },
   );
-
-  // Mobile/Reduced Motion Fallback
-  if (isReady && (isMobile || prefersReducedMotion)) {
-    return (
-      <section
-        ref={sectionRef}
-        id="hero"
-        className="py-12 md:py-16 relative flex h-[100lvh] min-h-[100lvh] w-full flex-col items-center justify-end overflow-hidden bg-background px-4 sm:px-5 md:items-start md:px-16 lg:px-24"
-      >
-        <NextImage
-          src="/heroFrames/0001.webp"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-          aria-hidden="true"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent pointer-events-none" />
-
-        <div className="relative z-10 flex w-full max-w-xl flex-col items-start text-left">
-          <h1 className="mb-4 sm:mb-6 max-w-[calc(100vw-2rem)] sm:max-w-[calc(100vw-2.5rem)] break-words text-white text-balance md:max-w-full">
-            Intelligent Spaces <br />
-            Intelligent Integration
-          </h1>
-          <div className="flex w-full max-w-sm flex-col gap-2.5 sm:gap-3 sm:flex-row md:max-w-none">
-            <Link href="/contact">
-              <Button
-                variant="interactive"
-                size="lg"
-              >
-                Book a Consultation
-              </Button>
-            </Link>
-            <Link href="/projects">
-              <Button
-                variant="shiny"
-                size="lg"
-              >
-                Explore Projects
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section
       ref={sectionRef}
       id="hero"
-      className={`py-12 md:py-16 relative h-screen w-full bg-background overflow-hidden flex flex-col transition-opacity duration-500 z-[0] mb-[-60vh] ${!isReady ? "opacity-0" : "opacity-100"}`}
+      className="relative z-0 h-[100lvh] w-full overflow-hidden bg-background"
     >
       {/* 🎬 Video Frame Container — canvas-rendered image sequence with rounded bottom */}
       <div
         ref={frameRef}
-        className="motion-layer absolute top-0 left-0 w-full overflow-hidden origin-top transform-gpu z-[1]"
-        style={{
-          height: "85%",
-          borderBottomLeftRadius: "10vw",
-          borderBottomRightRadius: "10vw",
-        }}
+        className="motion-layer absolute inset-x-0 top-0 z-[1] h-full w-full origin-top overflow-hidden transform-gpu motion-safe:md:h-[85%] motion-safe:md:rounded-b-[10vw]"
       >
         {/* Static first frame — visible while canvas loads, fades out once canvas is ready */}
         <NextImage
+          ref={posterRef}
           src="/heroFrames/0001.webp"
           alt=""
           fill
-          priority
+          preload
+          fetchPriority="high"
           sizes="100vw"
-          className={`object-cover absolute inset-0 z-0 transition-opacity duration-300 ${isFirstFrameReady ? "opacity-0 pointer-events-none" : "opacity-100"}`}
+          className={`object-cover absolute inset-0 z-0 transition-opacity duration-300 ${isFirstFrameReady ? "motion-safe:md:opacity-0" : ""}`}
           aria-hidden="true"
         />
         <canvas
           ref={canvasRef}
-          role="img"
-          aria-label="Smart home visual sequence"
-          className="motion-layer absolute inset-0 block h-full w-full z-0 transform-gpu object-cover"
+          aria-hidden="true"
+          className="motion-layer absolute inset-0 z-0 hidden h-full w-full transform-gpu object-cover motion-safe:md:block"
           style={{ opacity: isFirstFrameReady ? 1 : 0 }}
         />
 
@@ -612,7 +481,7 @@ export function HeroSection() {
       </div>
 
       {/* 📝 Scroll Descriptions — cycled text overlays during the fullscreen video phase */}
-      <div className="hero-scroll-copy pointer-events-none absolute inset-0 z-[8] flex items-end justify-end px-5 pb-[14vh] sm:px-8 md:px-16 lg:px-24">
+      <div aria-hidden="true" className="hero-scroll-copy pointer-events-none absolute inset-0 z-[8] hidden items-end justify-end px-5 pb-[14vh] opacity-0 sm:px-8 md:px-16 lg:px-24 motion-safe:md:flex">
         <div className="relative min-h-[7rem] w-full max-w-xl text-right">
           {SCROLL_DESCRIPTIONS.map((text, index) => (
             <p
@@ -629,7 +498,7 @@ export function HeroSection() {
       </div>
 
       {/* 🎨 Accent Reveal Background — sits behind the video, exposed when video shrinks/vanishes */}
-      <div className="hero-reveal-bg absolute inset-0 z-[0] flex flex-col items-center justify-center pointer-events-none bg-accent">
+      <div aria-hidden="true" className="hero-reveal-bg absolute inset-0 z-[0] flex flex-col items-center justify-center pointer-events-none bg-accent">
         <p
           ref={revealTextRef}
           className="text-white text-[1.2rem] sm:text-[1.5rem] md:text-[2rem] lg:text-[2.8rem] font-light tracking-wider leading-[1.3] opacity-0 text-center max-w-5xl px-4"
@@ -639,38 +508,24 @@ export function HeroSection() {
       </div>
 
       {/* 💎 Foreground Content — headline, description, and CTA buttons */}
-      <div className="hero-foreground absolute inset-x-0 bottom-[18%] sm:bottom-[22%] z-[10] px-8 sm:px-12 md:px-20 lg:px-32 flex flex-col items-start pointer-events-none">
+      <div className="hero-foreground pointer-events-none absolute inset-x-0 bottom-12 z-[10] flex flex-col items-start px-4 sm:px-5 md:px-20 lg:px-32 motion-safe:md:bottom-[22%]">
         {/* Headline & Actions */}
-        <div className="flex flex-col items-start gap-10 max-w-2xl">
-          {/* opacity-0 prevents unsplit text flash — GSAP restores after SplitText setup */}
+        <div className="flex max-w-2xl flex-col items-start gap-4 sm:gap-6 md:gap-10">
           <h1
             ref={h1Ref}
-            className="text-white text-balance opacity-0"
+            className="text-balance text-white"
           >
             Intelligent Spaces <br />
             Intelligent Integration
           </h1>
 
-          <div className="hero-cta flex items-center gap-4 pointer-events-auto">
-            <Link href="/contact">
-              <Button
-                variant="interactive"
-                size="lg"
-              >
-                Book a Consultation
-              </Button>
-            </Link>
-
-            <Link href="/projects">
-              <Button
-                variant="shiny"
-                size="lg"
-
-              >
-                <span>Explore Projects</span>
-
-              </Button>
-            </Link>
+          <div className="pointer-events-auto flex flex-col items-start gap-2.5 sm:flex-row sm:items-center md:gap-4">
+            <Button variant="interactive" size="lg" nativeButton={false} render={<Link href="/contact" prefetch={false} />}>
+              Book a Consultation
+            </Button>
+            <Button variant="shiny" size="lg" nativeButton={false} render={<Link href="/projects" prefetch={false} />}>
+              Explore Projects
+            </Button>
           </div>
         </div>
       </div>

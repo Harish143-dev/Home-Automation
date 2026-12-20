@@ -1,24 +1,27 @@
 import 'server-only';
 
 export function getBackendUrl(): URL | null {
-  const value = process.env.INTERNAL_API_URL
-    || process.env.NEXT_PUBLIC_API_URL
-    || '';
+  const internalUrl = process.env.INTERNAL_API_URL?.trim();
+  const publicUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
+  const value = internalUrl || (publicUrl && !publicUrl.startsWith('/') ? publicUrl : undefined);
+  if (!value) return process.env.NODE_ENV === 'development' ? new URL('http://127.0.0.1:5000/api/') : null;
 
-  if (/^https?:\/\//i.test(value)) {
+  try {
     const url = new URL(value);
-    url.pathname = `${url.pathname.replace(/\/+$/, '')}/`;
+    if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) return null;
+    url.pathname = `${url.pathname.replace(/\/+$/, '') || '/api'}/`;
     return url;
+  } catch {
+    return null;
   }
-
-  return process.env.NODE_ENV === 'development'
-    ? new URL('http://127.0.0.1:5000/api/')
-    : null;
 }
 
+const unavailableMessage = 'The service is temporarily unavailable. Please try again later.';
+
 export async function proxyBackend(request: Request, target: URL | null) {
-  if (!target) {
-    return Response.json({ success: false, error: 'The service is temporarily unavailable. Please try again later.' }, { status: 503 });
+  if (!target || target.origin === new URL(request.url).origin) {
+    console.error('[API proxy] Configure INTERNAL_API_URL with a separate Express API origin.');
+    return Response.json({ success: false, error: unavailableMessage }, { status: 503 });
   }
 
   const headers = new Headers();
@@ -44,7 +47,10 @@ export async function proxyBackend(request: Request, target: URL | null) {
       if (value) responseHeaders.set(name, value);
     }
     return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
-  } catch {
-    return Response.json({ success: false, error: 'The service is temporarily unavailable. Please try again later.' }, { status: 503 });
+  } catch (error) {
+    if (!request.signal.aborted) {
+      console.error('[API proxy] Express request failed.', { method: request.method, type: error instanceof Error ? error.name : 'Unknown' });
+    }
+    return Response.json({ success: false, error: unavailableMessage }, { status: 503 });
   }
 }

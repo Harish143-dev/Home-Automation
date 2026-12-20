@@ -1,5 +1,6 @@
 "use client";
 
+import { FormError } from "@/components/ui/form-error";
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -29,21 +30,14 @@ export default function BrochureDownloadPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setIsSubmitting(true);
     setError(null);
 
     try {
-      // 1. Submit lead data to the unified backend API
-      const response = await apiFetch('/leads', {
+      const response = await apiFetch('/brochure', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone || null,
-          inquiryType: 'Brochure Download',
-          message: `Brochure download requested for city: ${formData.city || 'Not specified'}`,
-        }),
+        body: JSON.stringify(formData),
       });
 
       if (!response.ok) {
@@ -87,11 +81,7 @@ export default function BrochureDownloadPage() {
           </div>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-            {error && (
-              <div role="alert" className="bg-destructive/10 text-destructive text-sm p-3 rounded-md text-center">
-                {error}
-              </div>
-            )}
+            {error && <FormError message={error} />}
 
             <div className="flex flex-col gap-2">
               <label htmlFor="name" className="text-sm font-medium text-foreground/80">Full Name *</label>

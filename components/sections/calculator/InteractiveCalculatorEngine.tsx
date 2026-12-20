@@ -1,5 +1,6 @@
 'use client';
 
+import { FormError } from "@/components/ui/form-error";
 import React, { useState, useId, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -244,6 +245,7 @@ export function InteractiveCalculatorEngine({
 
   const handleLeadSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmittingLead) return;
     if (!leadEmail.trim()) {
       setLeadSubmitError('Please enter a valid email address.');
       return;
@@ -960,7 +962,7 @@ export function InteractiveCalculatorEngine({
       {/* REPORT / AUDIT MODAL */}
       {showReportModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-8 border border-border shadow-2xl relative">
+          <div className="bg-white rounded-2xl max-w-lg w-full max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 sm:p-8 border border-border shadow-2xl relative">
             
             <button
               onClick={resetLeadForm}
@@ -991,8 +993,8 @@ export function InteractiveCalculatorEngine({
                 </div>
 
                 {leadSubmitError && (
-                  <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-600 mb-4">
-                    {leadSubmitError}
+                  <div className="mb-4">
+                    <FormError message={leadSubmitError} />
                   </div>
                 )}
 

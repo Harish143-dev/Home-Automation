@@ -211,9 +211,10 @@ export function ResidentialEfficiency() {
                 isCenter ? "shadow-2xl" : "shadow-lg"
               )}>
                 <Image
-                  src={category.image}
+                  src={typeof category.image === "string" ? category.image : category.image.src.replaceAll("&", "%26")}
                   alt={category.title}
                   fill
+                  unoptimized={typeof category.image !== "string"}
                   className={cn(
                     "object-cover transition-transform duration-1000",
                     isCenter ? "scale-100" : "scale-[1.05]"

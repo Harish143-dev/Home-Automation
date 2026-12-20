@@ -4,8 +4,6 @@ import * as React from "react"
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { ArrowRight } from "lucide-react"
-import gsap from "gsap"
-import { useGSAP } from "@gsap/react"
 
 import { cn } from "@/lib/utils"
 
@@ -66,29 +64,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonPrimitive.Props & Varia
   ref
 ) => {
 
-  const internalRef = React.useRef<HTMLButtonElement>(null);
-
-  const setRefs = React.useCallback(
-    (node: HTMLButtonElement) => {
-      internalRef.current = node;
-      if (typeof ref === "function") {
-        ref(node);
-      } else if (ref) {
-        (ref as React.MutableRefObject<HTMLButtonElement | null>).current = node;
-      }
-    },
-    [ref]
-  );
-
-  useGSAP(() => {
-    // Only handling interactive scale animation if needed, shiny is pure CSS now
-  }, { dependencies: [variant] });
-
   // Custom DOM structure for the interactive hover button
   if (variant === "interactive") {
     return (
       <ButtonPrimitive
-        ref={setRefs}
+        ref={ref}
         data-slot="button"
         className={cn(buttonVariants({ variant, size, shape, className }))}
         {...props}
@@ -99,7 +79,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonPrimitive.Props & Varia
             {children}
           </span>
         </div>
-        <div className="absolute inset-0 z-20 flex items-center justify-center gap-2 opacity-0 translate-x-12 transition-all duration-300 group-hover/btn:-translate-x-1 group-hover/btn:opacity-100 text-accent font-medium">
+        <div aria-hidden="true" className="absolute inset-0 z-20 flex items-center justify-center gap-2 opacity-0 translate-x-12 transition-all duration-300 group-hover/btn:-translate-x-1 group-hover/btn:opacity-100 text-accent font-medium">
           <span>{children}</span>
           <ArrowRight className="w-4 h-4 ml-1 transition-transform duration-300 group-hover/btn:translate-x-1" />
         </div>
@@ -111,7 +91,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonPrimitive.Props & Varia
   if (variant === "shiny") {
     return (
       <ButtonPrimitive
-        ref={setRefs}
+        ref={ref}
         data-slot="button"
         className={cn(buttonVariants({ variant, size, shape, className }), "group")}
         {...props}
@@ -140,7 +120,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonPrimitive.Props & Varia
   // Default DOM structure for all other button variants
   return (
     <ButtonPrimitive
-      ref={setRefs}
+      ref={ref}
       data-slot="button"
       className={cn(buttonVariants({ variant, size, shape, className }))}
       {...props}

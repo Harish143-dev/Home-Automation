@@ -16,7 +16,7 @@ import { CurtainCTA } from "@/components/sections/curtain-automation/CurtainCTA"
 
 export default function CurtainAutomationPage() {
   return (
-    <main className="relative bg-background">
+    <main className="overflow-x-clip relative bg-background">
       {/* Cinematic Hero Flythrough with Smart Controls */}
       <CurtainHero />
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { FormError } from "@/components/ui/form-error";
 import React, { useRef, useState } from "react";
 import { gsap, useGSAP } from "../../../lib/gsapSetup";
 import { useReducedMotion } from "../../../hooks/useReducedMotion";
@@ -19,6 +20,7 @@ export function InquiryForm() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
     const form = e.currentTarget;
     setIsSuccess(false);
     setIsSubmitting(true);
@@ -101,11 +103,7 @@ export function InquiryForm() {
           className="flex flex-col gap-12"
           onSubmit={handleSubmit}
         >
-          {errorMessage && (
-            <div role="alert" className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm font-medium">
-              {errorMessage}
-            </div>
-          )}
+          {errorMessage && <FormError message={errorMessage} />}
           {isSuccess && (
             <div role="status" className="p-4 rounded-xl bg-accent/10 border border-accent/20 text-accent text-sm font-medium">
               Thank you! Your inquiry has been received. Our team will contact you shortly.

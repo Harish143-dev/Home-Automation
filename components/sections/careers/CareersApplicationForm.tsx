@@ -1,5 +1,6 @@
 "use client";
 
+import { FormError } from "@/components/ui/form-error";
 import { useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
@@ -16,7 +17,10 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-export default function CareersApplicationForm() {
+export default function CareersApplicationForm({ position, onPositionChange }: {
+  position: string;
+  onPositionChange: (position: string) => void;
+}) {
   const sectionRef = useRef<HTMLElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -47,6 +51,7 @@ export default function CareersApplicationForm() {
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSubmitting) return;
     const form = event.currentTarget;
     const body = new FormData(form);
     const portfolioUrl = body.get('portfolioUrl');
@@ -64,6 +69,7 @@ export default function CareersApplicationForm() {
     if (result.ok) {
       trackConversion('career');
       form.reset();
+      onPositionChange("");
       setSelectedFile(null);
       setIsSubmitted(true);
     } else {
@@ -94,11 +100,7 @@ export default function CareersApplicationForm() {
           className="ca-el w-full bg-panel rounded-3xl p-8 md:p-12 shadow-sm border border-border flex flex-col gap-6 text-left"
         >
           {isSubmitted && <p role="status" className="text-sm font-medium text-accent">Your application was received.</p>}
-          {errorMessage && (
-            <div role="alert" className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm font-medium">
-              {errorMessage}
-            </div>
-          )}
+          {errorMessage && <FormError message={errorMessage} />}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="flex flex-col gap-2">
@@ -160,6 +162,8 @@ export default function CareersApplicationForm() {
               type="text"
               id="position"
               name="position"
+              value={position}
+              onChange={(event) => onPositionChange(event.target.value)}
               required
               className="w-full bg-transparent border-b border-border py-3 px-1 text-foreground focus:outline-none focus:border-accent transition-colors font-light placeholder:text-muted/50"
               placeholder="e.g. Automation Engineer, UI Designer"

@@ -145,8 +145,11 @@ export function BrandTicker({ brands = DEFAULT_BRANDS }: BrandTickerProps = {}) 
           >
             <img
               src={brand.src}
-              alt={brand.name}
+              alt={i < brands.length ? brand.name : ""}
               title={brand.name}
+              loading="lazy"
+              decoding="async"
+              fetchPriority="low"
               className="h-7 sm:h-9 md:h-11 max-w-[130px] sm:max-w-[160px] w-auto object-contain pointer-events-none select-none"
             />
           </div>

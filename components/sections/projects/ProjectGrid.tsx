@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock, CalendarDays, Search, FolderKanban } from "lucide-react";
 import { cn, stripHtml } from "@/lib/utils";
-import { ProjectCardSkeleton } from "@/components/ui/skeleton";
 import { getProjectBySlug, getProjectImages, PROJECTS_DATA, slugifyProjectTitle } from "@/lib/projectsData";
 
 const CATEGORIES = ["All Projects", "Residential", "Hospitality", "Commercial", "Restaurant"];
@@ -22,8 +21,8 @@ interface ProjectItem {
   href: string;
 }
 
-const DEFAULT_PROJECTS: ProjectItem[] = PROJECTS_DATA.map((p) => ({
-  id: p.id,
+const DEFAULT_PROJECTS: ProjectItem[] = PROJECTS_DATA.map((p, index) => ({
+  id: `${p.id}-${index}`,
   slug: p.slug,
   title: p.title,
   category: p.category,
@@ -81,16 +80,19 @@ function detectCategory(imageUrl?: string | null, title?: string): string {
   return "Residential";
 }
 
-export function ProjectGrid() {
-  const [activeCategory, setActiveCategory] = useState("All Projects");
+export function ProjectGrid({ initialCategory }: { initialCategory?: string }) {
+  const [activeCategory, setActiveCategory] = useState(CATEGORIES.find((category) => category.toLowerCase() === initialCategory?.toLowerCase()) ?? CATEGORIES[0]);
   const [searchQuery, setSearchQuery] = useState("");
   const [allProjects, setAllProjects] = useState<ProjectItem[]>(DEFAULT_PROJECTS);
-  const [isLoading, setIsLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const ITEMS_PER_PAGE = 12;
 
   useEffect(() => {
-    fetch("/api/projects")
+    if (window.location.hash === "#hospitality" && !initialCategory) {
+      setActiveCategory("Hospitality");
+    }
+    const controller = new AbortController();
+    fetch("/api/projects/", { signal: controller.signal })
       .then((res) => res.json())
       .then((data) => {
         if (data.success && Array.isArray(data.data) && data.data.length > 0) {
@@ -118,18 +120,12 @@ export function ProjectGrid() {
           const slugs = new Set(liveProjects.map((project) => project.slug));
           setAllProjects([...liveProjects, ...DEFAULT_PROJECTS.filter((project) => !slugs.has(project.slug))]);
         }
-        else {
-          setAllProjects(DEFAULT_PROJECTS);
-        }
       })
-      .catch((err) => {
-        console.info("Backend API unreachable, serving ATPL master projects catalog:", err?.message || err);
-        setAllProjects(DEFAULT_PROJECTS);
-      })
-      .finally(() => {
-        setIsLoading(false);
+      .catch(() => {
+        // The portfolio catalog remains available when the live API is offline.
       });
-  }, []);
+    return () => controller.abort();
+  }, [initialCategory]);
 
   // Filter projects by category and search
   const filteredProjects = allProjects.filter((project) => {
@@ -165,14 +161,16 @@ export function ProjectGrid() {
       {/* Filters & Search */}
       <div className="w-full flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-border pb-4">
         {/* Category Pills */}
-        <div className="w-full overflow-x-auto no-scrollbar" role="region" aria-label="Project categories" tabIndex={0}>
-          <div className="flex items-center gap-2 md:gap-4 min-w-max">
+        <div id="hospitality" className="w-full scroll-mt-24" role="group" aria-label="Project categories">
+          <div className="flex flex-wrap items-center gap-2 md:gap-3">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
+                type="button"
+                aria-pressed={activeCategory === cat}
                 onClick={() => handleCategoryChange(cat)}
                 className={cn(
-                  "px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 border",
+                  "min-h-11 px-3.5 sm:px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 border",
                   activeCategory === cat
                     ? "bg-accent text-white border-accent"
                     : "bg-transparent text-muted-foreground border-border hover:border-accent hover:text-foreground"
@@ -187,7 +185,8 @@ export function ProjectGrid() {
         {/* Search Widget */}
         <div className="relative group w-full lg:w-auto lg:min-w-65 shrink-0">
           <input
-            type="text"
+            type="search"
+            aria-label="Search projects"
             placeholder="Search our work..."
             value={searchQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
@@ -199,9 +198,7 @@ export function ProjectGrid() {
 
       {/* Grid of Projects */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8">
-        {isLoading ? (
-          Array.from({ length: 6 }).map((_, i) => <ProjectCardSkeleton key={i} />)
-        ) : paginatedProjects.length === 0 ? (
+        {paginatedProjects.length === 0 ? (
           <div className="col-span-full py-16 text-center flex flex-col items-center justify-center">
             <div className="w-16 h-16 bg-panel rounded-full flex items-center justify-center mb-4 border border-border">
               <FolderKanban className="w-8 h-8 text-muted" />
@@ -218,7 +215,7 @@ export function ProjectGrid() {
             <Link
               href={project.href}
               key={project.id}
-              className="group flex flex-col bg-background border border-border/50 rounded-xl overflow-hidden hover:border-border transition-colors duration-300"
+              className="group flex flex-col bg-panel border border-border/70 rounded-2xl overflow-hidden hover:border-border transition-colors duration-300"
             >
               {/* Image Container */}
               <div className="relative w-full aspect-4/3 overflow-hidden bg-muted">
@@ -227,6 +224,7 @@ export function ProjectGrid() {
                     src={project.image}
                     alt={project.title}
                     fill
+                    sizes="(min-width: 1280px) 26vw, (min-width: 768px) 46vw, 95vw"
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                 )}
@@ -239,9 +237,9 @@ export function ProjectGrid() {
 
               {/* Content Container */}
               <div className="p-5 flex flex-col grow">
-                <h4 className="text-foreground font-light text-lg mb-3 line-clamp-2 group-hover:text-accent transition-colors">
+                <h3 className="text-foreground font-display text-xl mb-2 line-clamp-2 group-hover:text-accent transition-colors">
                   {project.title}
-                </h4>
+                </h3>
 
                 <p className="text-sm text-muted font-light leading-relaxed mb-6 line-clamp-3 grow">
                   {stripHtml(project.description)}
@@ -272,7 +270,7 @@ export function ProjectGrid() {
       </div>
 
       {/* Pagination Controls */}
-      {totalPages > 1 && !isLoading && (
+      {totalPages > 1 && (
         <div className="mt-12 flex justify-center w-full">
           <nav aria-label="Project pagination" className="flex w-full flex-wrap items-center justify-center gap-1 sm:gap-2">
             <button

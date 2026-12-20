@@ -1,5 +1,6 @@
 "use client";
 
+import { FormError } from "@/components/ui/form-error";
 import { useState } from "react";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { trackConversion } from "@/lib/conversions";
@@ -13,6 +14,7 @@ export function ConsultationForm() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setIsSubmitting(true);
     setErrorMessage(null);
     const formData = new FormData(e.currentTarget);
@@ -35,13 +37,12 @@ export function ConsultationForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
-      const result = res;
 
       if (res.ok) {
         trackConversion('consultation');
         setIsSubmitted(true);
       } else {
-        setErrorMessage(result?.error || 'Failed to submit consultation request. Please check your details.');
+        setErrorMessage(res.error || 'Failed to submit consultation request. Please check your details.');
       }
     } catch (err) {
       console.error(err);
@@ -90,11 +91,7 @@ export function ConsultationForm() {
         <div className="bg-transparent border border-border/60 rounded-2xl p-8 md:p-12 shadow-sm">
           {!isSubmitted ? (
             <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-              {errorMessage && (
-                <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm font-medium">
-                  {errorMessage}
-                </div>
-              )}
+              {errorMessage && <FormError message={errorMessage} />}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="flex flex-col gap-2">
                   <label htmlFor="firstName" className="text-[11px] tracking-widest text-muted-foreground">First Name</label>

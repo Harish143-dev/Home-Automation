@@ -2,7 +2,6 @@ import CareersHero from "@/components/sections/careers/CareersHero";
 import CareersBenefits from "@/components/sections/careers/CareersBenefits";
 import CareersGallery from "@/components/sections/careers/CareersGallery";
 import CareersOpenings from "@/components/sections/careers/CareersOpenings";
-import CareersApplicationForm from "@/components/sections/careers/CareersApplicationForm";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -17,7 +16,6 @@ export default function CareersPage() {
       <CareersBenefits />
       <CareersGallery />
       <CareersOpenings />
-      <CareersApplicationForm />
     </main>
   );
 }
